@@ -311,6 +311,41 @@
       font-size: 12.5px;
       flex-wrap: wrap;
     }
+    .boundary-pill {
+      border-radius: 999px;
+      padding: 6px 14px;
+      gap: 10px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+    }
+    .bnd-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .bnd-check input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .swatch-line {
+      display: inline-block;
+      width: 16px;
+      height: 4px;
+      border-radius: 999px;
+    }
+    .swatch-red { background: #dc2626; border: 1px solid #991b1b; }
+    .swatch-amber { background: #f59e0b; border: 1px solid #b45309; }
+    .bnd-sep {
+      width: 1px;
+      height: 16px;
+      background: #cbd5e1;
+    }
     .base-btn {
       font-family: inherit;
       font-size: 12.5px;
@@ -323,19 +358,18 @@
       font-weight: 500;
     }
     .base-btn.active { background: #2563eb; color: #ffffff; }
-    .base-btn.active-border { background: #dc2626; color: #ffffff; }
-    .base-btn.active-prov { background: #0284c7; color: #ffffff; }
-    .base-btn:hover:not(.active):not(.active-border):not(.active-prov) { background: #f1f5f9; }
+    .base-btn:hover:not(.active) { background: #f1f5f9; }
     .dock-select {
       font-family: inherit;
-      font-size: 12px;
-      padding: 5px 8px;
+      font-size: 12.5px;
+      padding: 4px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 999px;
       background: #ffffff;
       color: #1e293b;
       outline: none;
-      max-width: 155px;
+      max-width: 170px;
+      cursor: pointer;
     }
     .dock-select:focus { border-color: #2563eb; }
 
@@ -540,9 +574,18 @@
 
     <!-- แถบสลับแผนที่ฐาน + ความทึบ + เขตแดน -->
     <div class="map-dock">
-      <div class="dock-pill">
-        <button class="base-btn" id="btn-border" onclick="toggleBorder()">🇹🇭 เส้นเขตแดน</button>
-        <button class="base-btn" id="btn-prov" onclick="toggleProvinces()">🗺️ ขอบเขตจังหวัด</button>
+      <div class="dock-pill boundary-pill">
+        <label class="bnd-check">
+          <input type="checkbox" id="chk-border" checked onchange="toggleBorder(this.checked)" />
+          <span class="swatch-line swatch-red"></span>
+          <span>เส้นเขตแดน</span>
+        </label>
+        <span class="bnd-sep"></span>
+        <label class="bnd-check">
+          <input type="checkbox" id="chk-prov" onchange="toggleProvinces(this.checked)" />
+          <span class="swatch-line swatch-amber"></span>
+          <span>ขอบเขตจังหวัด</span>
+        </label>
         <select class="dock-select" id="provSelect" onchange="jumpToProvince(this.value)">
           <option value="">-- ไปจังหวัด --</option>
         </select>
@@ -744,48 +787,40 @@
 
     async function toggleBorder(forceShow = null) {
       const wantShow = forceShow !== null ? forceShow : !borderVisible;
-      const btn = document.getElementById('btn-border');
+      const chk = document.getElementById('chk-border');
+      if (chk) chk.checked = wantShow;
 
       if (!wantShow) {
         if (borderLayer && map.hasLayer(borderLayer)) map.removeLayer(borderLayer);
         borderVisible = false;
-        btn.classList.remove('active-border');
         return;
       }
 
       if (borderLayer) {
         borderLayer.addTo(map);
         borderVisible = true;
-        btn.classList.add('active-border');
         return;
       }
 
       if (borderLoading) return;
       borderLoading = true;
-      btn.textContent = '⏳ กำลังโหลดเขตแดน...';
       try {
         const res = await fetch(BORDER_GEOJSON_URL);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const geojson = await res.json();
 
-        const outerLine = L.geoJSON(geojson, {
+        // เส้นทึบสีแดงเส้นเดียว เหมือน Sentinel Viewer
+        borderLayer = L.geoJSON(geojson, {
           pane: 'borderPane',
           interactive: false,
-          style: { color: '#991b1b', weight: 4.5, opacity: 0.88, fill: false }
-        });
-        const innerLine = L.geoJSON(geojson, {
-          pane: 'borderPane',
-          interactive: false,
-          style: { color: '#facc15', weight: 2.2, opacity: 1, dashArray: '8, 5', fill: false }
-        });
-        borderLayer = L.layerGroup([outerLine, innerLine]).addTo(map);
+          style: { color: '#ef4444', weight: 2.5, opacity: 0.95, fill: false }
+        }).addTo(map);
         borderVisible = true;
-        btn.classList.add('active-border');
       } catch (err) {
         console.error('โหลดเส้นเขตแดนไม่สำเร็จ:', err);
+        if (chk) chk.checked = false;
       } finally {
         borderLoading = false;
-        btn.textContent = '🇹🇭 เส้นเขตแดน';
       }
     }
 
@@ -813,15 +848,15 @@
             return `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`;
           }).join('');
 
+        // เส้นทึบสีเหลืองทอง เหมือน Sentinel Viewer
         provincesLayer = L.geoJSON(provincesData, {
           pane: 'boundaryPane',
           style: {
-            color: '#38bdf8',
-            weight: 1.5,
-            opacity: 0.9,
-            dashArray: '4, 3',
-            fillColor: '#38bdf8',
-            fillOpacity: 0.03
+            color: '#f59e0b',
+            weight: 1.8,
+            opacity: 0.95,
+            fillColor: '#f59e0b',
+            fillOpacity: 0
           },
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
@@ -845,24 +880,23 @@
 
     async function toggleProvinces(forceShow = null) {
       const wantShow = forceShow !== null ? forceShow : !provincesVisible;
-      const btn = document.getElementById('btn-prov');
+      const chk = document.getElementById('chk-prov');
+      if (chk) chk.checked = wantShow;
 
       if (!wantShow) {
         if (provincesLayer && map.hasLayer(provincesLayer)) map.removeLayer(provincesLayer);
         provincesVisible = false;
-        btn.classList.remove('active-prov');
         return;
       }
 
       if (!provincesLayer) {
-        btn.textContent = '⏳ กำลังโหลดจังหวัด...';
         await ensureProvincesLoaded();
-        btn.textContent = '🗺️ ขอบเขตจังหวัด';
       }
       if (provincesLayer) {
         provincesLayer.addTo(map);
         provincesVisible = true;
-        btn.classList.add('active-prov');
+      } else if (chk) {
+        chk.checked = false;
       }
     }
 
