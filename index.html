@@ -3,399 +3,1134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</title>
+  <title>ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม | Satellite Imagery Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy-950: #071222;
+      --navy-900: #0b1b32;
+      --navy-800: #112848;
+      --navy-700: #193a66;
+      --blue-600: #1d4ed8;
+      --teal-700: #0f5c63;
+      --gold-500: #c8a232;
+      --gold-400: #dfc05a;
+      --gold-100: #fbf6e4;
+      --slate-50: #f5f7fa;
+      --slate-100: #eef2f6;
+      --slate-200: #dce3ec;
+      --slate-400: #8795a8;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --green-600: #15803d;
+      --green-100: #dcfce7;
+      --white: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(11, 27, 50, 0.06);
+      --shadow-md: 0 10px 28px rgba(11, 27, 50, 0.10);
+      --shadow-lg: 0 18px 40px rgba(11, 27, 50, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #222222;
-      color: #ffffff;
+      font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* แถบเมนูด้านบน */
+    h1, h2, h3, h4, .nav-brand-title, .btn {
+      font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    }
+
+    /* Top Gold Accent Bar */
+    .top-accent {
+      height: 4px;
+      background: linear-gradient(90deg, var(--navy-900) 0%, var(--gold-500) 50%, var(--navy-900) 100%);
+    }
+
+    /* Navigation Header */
     .navbar {
-      background: #ffffff;
-      color: #334155;
-      height: 58px;
-      padding: 0 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #e2e8f0;
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
       position: sticky;
       top: 0;
       z-index: 100;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-    .nav-links a {
-      text-decoration: none;
-      color: #475569;
-      font-size: 14px;
-      font-weight: 500;
-      padding: 18px 2px;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-    .nav-links a:hover, .nav-links a.active {
-      color: #0f172a;
-      border-bottom-color: #2563eb;
-    }
-    .nav-login {
-      background: transparent;
-      border: 1px solid #cbd5e1;
-      color: #334155;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 7px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .nav-login:hover {
-      background: #f1f5f9;
-      color: #0f172a;
-      border-color: #94a3b8;
+      box-shadow: 0 1px 4px rgba(11, 27, 50, 0.04);
     }
 
-    /* แบนเนอร์ Hero */
-    .hero {
-      position: relative;
-      height: 330px;
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--navy-900);
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      border: 1.5px solid var(--gold-500);
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 18% 35%, rgba(16, 185, 129, 0.32) 0%, transparent 45%),
-        radial-gradient(circle at 82% 65%, rgba(6, 182, 212, 0.28) 0%, transparent 48%),
-        radial-gradient(circle at 50% 50%, rgba(126, 34, 206, 0.45) 0%, transparent 65%),
-        linear-gradient(135deg, #1e1145 0%, #3b0764 45%, #164e63 100%);
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(11, 27, 50, 0.18);
     }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .nav-brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-brand-sub {
+      font-size: 11.5px;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--slate-600);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    .nav-link:hover {
+      color: var(--navy-900);
+      background: var(--slate-100);
+    }
+
+    .nav-link.active {
+      color: var(--navy-900);
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 2.5px;
+      background: var(--gold-500);
+      border-radius: 2px;
+    }
+
+    .btn-login {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--navy-900);
+      background: var(--white);
+      border: 1.5px solid var(--navy-800);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-login:hover {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    /* Official Hero Banner */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 48%, var(--navy-700) 100%);
+      color: var(--white);
+      overflow: hidden;
+      border-bottom: 3px solid var(--gold-500);
+    }
+
+    /* Subtle Geographic Coordinate Grid */
     .hero::before {
-      content: "";
+      content: '';
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px),
-        radial-gradient(circle at 30% 70%, rgba(20, 184, 166, 0.22) 0 120px, transparent 121px),
-        radial-gradient(circle at 75% 25%, rgba(168, 85, 247, 0.22) 0 150px, transparent 151px);
-      background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%;
-      opacity: 0.7;
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
     }
-    .hero-content {
+
+    /* Subtle Orbital Arc Decoration */
+    .hero-orbit {
+      position: absolute;
+      right: -80px;
+      top: -60px;
+      width: 520px;
+      height: 520px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 58px 24px 46px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: rgba(200, 162, 50, 0.14);
+      border: 1px solid rgba(223, 192, 90, 0.45);
+      color: var(--gold-400);
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero-title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .hero-crest {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(7, 18, 34, 0.55);
+      border: 2px solid var(--gold-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 6px rgba(200, 162, 50, 0.12);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-desc {
+      max-width: 720px;
+      margin: 0 auto 32px;
+      font-size: 16.5px;
+      color: rgba(226, 232, 240, 0.88);
+      font-weight: 400;
+    }
+
+    /* Official Metadata Specs Bar */
+    .hero-specs {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .spec-item {
+      background: rgba(7, 18, 34, 0.52);
+      padding: 13px 18px;
+      text-align: center;
+    }
+
+    .spec-label {
+      font-size: 11.5px;
+      color: var(--gold-400);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .spec-value {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .section-eyebrow {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-500);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 8px;
+    }
+
+    .section-divider {
+      width: 56px;
+      height: 3px;
+      background: var(--gold-500);
+      margin: 0 auto;
+      border-radius: 2px;
+    }
+
+    /* Two Centered Application Cards */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 460px));
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 52px;
+    }
+
+    .app-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(200, 162, 50, 0.55);
+    }
+
+    .card-banner {
+      position: relative;
+      padding: 26px 26px 22px;
+      color: var(--white);
+      overflow: hidden;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-banner.analytics {
+      background: linear-gradient(135deg, #0b1f3a 0%, #163e72 62%, #1d5799 100%);
+    }
+
+    .card-banner.archive {
+      background: linear-gradient(135deg, #0a2530 0%, #104957 62%, #156c78 100%);
+    }
+
+    .card-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+      pointer-events: none;
+    }
+
+    .card-banner-top {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: center;
-      gap: 20px;
-      padding: 0 24px;
-      flex-wrap: wrap;
-      justify-content: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
     }
-    .hero-emblem {
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.72);
-      border: 2.5px solid #facc15;
+
+    .card-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
-    }
-    .hero-title {
-      font-size: clamp(24px, 3.4vw, 38px);
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
     }
 
-    /* โซนการ์ดแอปพลิเคชัน (จัดกึ่งกลาง 2 ใบ) */
-    .apps-section {
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 46px 24px 36px;
-      flex: 1;
-    }
-    .card-grid {
-      max-width: 760px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 28px;
-    }
-    .app-card {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .card-thumb {
-      position: relative;
-      height: 200px;
-      border-radius: 2px;
-      overflow: hidden;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.25s ease;
-    }
-    .app-card:hover .card-thumb {
-      transform: translateY(-3px);
-    }
-    .thumb-1 {
-      background:
-        linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.62) 60%, rgba(14, 165, 233, 0.45) 100%),
-        radial-gradient(circle at 80% 30%, #38bdf8 0%, #1e3a8a 55%, #0f172a 100%);
-    }
-    .thumb-2 {
-      background:
-        linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 94, 89, 0.68) 60%, rgba(56, 189, 248, 0.45) 100%),
-        radial-gradient(circle at 85% 75%, #2dd4bf 0%, #0f766e 50%, #1e293b 100%);
-    }
-    .card-badge {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(110, 231, 183, 0.4);
-    }
-    .card-badge.soon {
-      background: rgba(251, 191, 36, 0.18);
-      color: #fde68a;
-      border-color: rgba(253, 230, 138, 0.35);
-    }
-    .card-title {
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-      max-width: 90%;
-    }
-    .card-sub {
-      margin-top: 8px;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
       font-size: 12px;
-      color: #cbd5e1;
-      font-weight: 300;
-    }
-    .card-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
-      background: transparent;
-      border: 1.5px solid #cbd5e1;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      border-radius: 2px;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-    .card-btn:hover {
-      background: #ffffff;
-      color: #111827;
-      border-color: #ffffff;
+      backdrop-filter: blur(4px);
     }
 
-    /* โซนสำหรับเจ้าหน้าที่ */
-    .staff-section {
-      max-width: 1080px;
-      width: 100%;
-      margin: 26px auto 48px;
-      padding: 28px 24px 0;
-      border-top: 1px solid #333333;
-      text-align: center;
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
     }
-    .staff-heading {
-      font-size: 22px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: #f8fafc;
+
+    .card-banner-titles {
+      position: relative;
+      z-index: 2;
     }
-    .staff-actions {
+
+    .card-banner h3 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      color: var(--white);
+    }
+
+    .card-banner-en {
+      font-size: 12.5px;
+      color: rgba(226, 232, 240, 0.85);
+      letter-spacing: 0.02em;
+    }
+
+    .card-body {
+      padding: 22px 26px 26px;
+      flex: 1;
       display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
     }
-    .staff-btn {
+
+    .card-desc {
+      font-size: 15px;
+      color: var(--slate-600);
+      line-height: 1.65;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--navy-800);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      padding: 3px 10px;
+      border-radius: 5px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
       text-decoration: none;
-      color: #e2e8f0;
-      background: #2f2f2f;
-      border: 1px solid #4b5563;
-      padding: 10px 20px;
-      border-radius: 4px;
-      font-size: 13.5px;
-      transition: all 0.2s;
+      color: var(--white);
+      background: var(--navy-900);
+      border: 1px solid var(--navy-900);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-700);
+      border-color: var(--navy-700);
+    }
+
+    .btn-primary.teal {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+    }
+
+    .btn-primary.teal:hover {
+      background: #0c4b51;
+      border-color: #0c4b51;
+    }
+
+    /* Staff & Documentation Panel */
+    .staff-panel {
+      max-width: 948px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--navy-800);
+      border-radius: 12px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .staff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .staff-title-group h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .staff-title-group p {
+      font-size: 14px;
+      color: var(--slate-600);
+    }
+
+    .staff-badge {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-800);
+      background: var(--gold-100);
+      border: 1px solid rgba(200, 162, 50, 0.45);
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+
+    .staff-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .staff-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      text-decoration: none;
+      color: var(--navy-900);
       cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
       font-family: inherit;
     }
+
     .staff-btn:hover {
-      background: #3b82f6;
-      border-color: #3b82f6;
-      color: #ffffff;
+      background: var(--white);
+      border-color: var(--navy-700);
+      box-shadow: var(--shadow-sm);
     }
 
-    footer {
-      text-align: center;
-      padding: 18px;
-      font-size: 12px;
-      color: #9ca3af;
-      background: #1a1a1a;
-      border-top: 1px solid #2d2d2d;
+    .staff-btn-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--navy-800);
     }
 
-    /* Modal คู่มือ */
-    .modal-backdrop {
+    .staff-btn-title {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-900);
+      display: block;
+    }
+
+    .staff-btn-sub {
+      font-size: 13px;
+      color: var(--slate-600);
+      display: block;
+    }
+
+    /* Official Footer */
+    .footer {
+      background: var(--navy-950);
+      color: rgba(226, 232, 240, 0.78);
+      border-top: 3px solid var(--gold-500);
+      padding: 28px 24px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13.5px;
+    }
+
+    .footer-title {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 600;
+      color: var(--white);
+      font-size: 14.5px;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: rgba(203, 213, 225, 0.75);
+    }
+
+    .footer-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #86efac;
+      font-weight: 500;
+    }
+
+    /* Methodology Modal */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.68);
+      background: rgba(7, 18, 34, 0.65);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 999;
       padding: 20px;
+      z-index: 1000;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #ffffff;
-      color: #1e293b;
-      max-width: 560px;
-      width: 100%;
-      border-radius: 10px;
-      padding: 24px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
-    }
-    .modal-header {
+
+    .modal-overlay.open {
       display: flex;
-      justify-content: space-between;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border-top: 4px solid var(--gold-500);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--white);
     }
+
+    .modal-header h3 {
+      font-size: 18px;
+      color: var(--navy-900);
+    }
+
     .modal-close {
-      background: #f1f5f9;
+      background: var(--slate-100);
       border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 18px;
       cursor: pointer;
-      font-size: 16px;
+      color: var(--slate-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .modal-body p { font-size: 13.5px; line-height: 1.65; margin-bottom: 10px; color: #334155; }
+
+    .modal-close:hover {
+      background: var(--slate-200);
+      color: var(--navy-900);
+    }
+
+    .modal-body {
+      padding: 22px 24px 26px;
+      font-size: 14.5px;
+      color: var(--slate-600);
+    }
+
+    .modal-body h4 {
+      color: var(--navy-900);
+      font-size: 15.5px;
+      margin: 16px 0 8px;
+    }
+
+    .modal-body h4:first-child {
+      margin-top: 0;
+    }
+
+    .method-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 13.5px;
+    }
+
+    .method-table th,
+    .method-table td {
+      border: 1px solid var(--slate-200);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .method-table th {
+      background: var(--slate-100);
+      color: var(--navy-900);
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+      }
+      .apps-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .staff-actions {
+        grid-template-columns: 1fr;
+      }
+      .hero-specs {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
-<body>
+<body id="top">
 
-  <!-- แถบเมนูด้านบน -->
-  <nav class="navbar">
-    <div class="nav-links">
-      <a href="#" class="active">หน้าหลัก</a>
-      <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">แผนที่วิเคราะห์</a>
-      <a href="archive.html" target="_blank" rel="noopener">คลังภาพดาวเทียม</a>
-      <a onclick="openHelpModal()">ตัวช่วย / ระเบียบวิธี</a>
-    </div>
-    <button class="nav-login" onclick="window.open('archive.html#upload', '_blank')">ลงชื่อเข้าใช้</button>
-  </nav>
+  <div class="top-accent"></div>
 
-  <!-- แบนเนอร์หลัก -->
-  <header class="hero">
-    <div class="hero-content">
-      <div class="hero-emblem" aria-label="โลโก้ระบบ">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"></circle>
-          <path d="M3.6 9h16.8M3.6 15h16.8"></path>
-          <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"></path>
+  <!-- Official Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#top" class="nav-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfc05a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8"></path>
+            <path d="M3.6 15h16.8"></path>
+            <path d="M12 3a13 13 0 0 0 0 18"></path>
+            <path d="M12 3a13 13 0 0 1 0 18"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="nav-brand-title">ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</span>
+          <span class="nav-brand-sub">Satellite Imagery &amp; Geospatial Portal</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="#top" class="nav-link active">หน้าหลัก</a>
+        <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener noreferrer" class="nav-link">แผนที่วิเคราะห์</a>
+        <a href="archive.html" class="nav-link">คลังภาพดาวเทียม</a>
+        <button type="button" class="nav-link" id="openMethodNav">ระเบียบวิธีวิเคราะห์</button>
+      </nav>
+
+      <a href="archive.html" class="btn-login">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-      </div>
-      <h1 class="hero-title">ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</h1>
+        เข้าสู่ระบบเจ้าหน้าที่
+      </a>
     </div>
   </header>
 
-  <!-- โซนการ์ดระบบย่อย (2 ใบจัดกึ่งกลาง) -->
-  <main class="apps-section">
-    <div class="card-grid">
+  <!-- Authoritative Hero Section -->
+  <section class="hero">
+    <svg class="hero-orbit" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+      <circle cx="200" cy="200" r="180" stroke="#dfc05a" stroke-width="1" stroke-dasharray="6 6" />
+      <circle cx="200" cy="200" r="130" stroke="#ffffff" stroke-width="1" />
+      <circle cx="200" cy="200" r="80" stroke="#dfc05a" stroke-width="1" />
+      <line x1="20" y1="200" x2="380" y2="200" stroke="#ffffff" stroke-width="0.8" />
+      <line x1="200" y1="20" x2="200" y2="380" stroke="#ffffff" stroke-width="0.8" />
+    </svg>
 
-      <!-- ใบที่ 1: เว็บวิเคราะห์ Sentinel-1 & 2 เดิมของเรา -->
-      <article class="app-card">
-        <div class="card-thumb thumb-1">
-          <span class="card-badge">พร้อมใช้งาน</span>
-          <div class="card-title">ระบบบริการและวิเคราะห์<br />ภาพถ่ายดาวเทียม</div>
-          <div class="card-sub">Sentinel-1 &amp; Sentinel-2 Web GIS (GEE)</div>
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span>Geospatial Information Portal</span>
+        <span>•</span>
+        <span>Sentinel-1 &amp; Sentinel-2</span>
+      </div>
+
+      <div class="hero-title-row">
+        <div class="hero-crest" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dfc05a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8"></path>
+            <path d="M3.6 15h16.8"></path>
+            <path d="M12 3a13 13 0 0 0 0 18"></path>
+            <path d="M12 3a13 13 0 0 1 0 18"></path>
+          </svg>
         </div>
-        <a class="card-btn" href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
-      </article>
+        <h1>ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</h1>
+      </div>
 
-      <!-- ใบที่ 2: คลังเก็บภาพถ่ายดาวเทียม + แสดงบนแผนที่ -->
-      <article class="app-card">
-        <div class="card-thumb thumb-2">
-          <span class="card-badge soon">กำลังเชื่อมต่อ Supabase</span>
-          <div class="card-title">ระบบคลังภาพถ่ายดาวเทียม<br />แสดงผลบนแผนที่</div>
-          <div class="card-sub">Satellite Imagery Archive &amp; Map Overlay</div>
+      <p class="hero-desc">
+        ศูนย์บริการวิเคราะห์ข้อมูลภาพถ่ายดาวเทียมและคลังข้อมูลภูมิสารสนเทศแบบออนไลน์
+        เพื่อสนับสนุนการติดตามการเปลี่ยนแปลงพื้นที่ การตรวจสอบพิกัด และการจัดทำรายงานเชิงพื้นที่อย่างแม่นยำ
+      </p>
+
+      <div class="hero-specs">
+        <div class="spec-item">
+          <div class="spec-label">แหล่งข้อมูลดาวเทียม</div>
+          <div class="spec-value">Sentinel-1 (SAR) &amp; Sentinel-2</div>
         </div>
-        <a class="card-btn" href="archive.html" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
-      </article>
-
-    </div>
-  </main>
-
-  <!-- โซนสำหรับเจ้าหน้าที่ -->
-  <section class="staff-section">
-    <h2 class="staff-heading">สำหรับเจ้าหน้าที่</h2>
-    <div class="staff-actions">
-      <a class="staff-btn" href="archive.html#upload" target="_blank" rel="noopener">📤 อัปโหลดภาพเข้าคลัง (GeoTIFF / PNG)</a>
-      <button class="staff-btn" onclick="openHelpModal()">📘 คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</button>
+        <div class="spec-item">
+          <div class="spec-label">ความละเอียดเชิงพื้นที่</div>
+          <div class="spec-value">10 เมตร / พิกเซล</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">ระบบพิกัดมาตรฐาน</div>
+          <div class="spec-value">WGS 84 • DMS / UTM / MGRS</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <footer>
-    ระบบเผยแพร่และวิเคราะห์ข้อมูลภาพถ่ายดาวเทียม • ขับเคลื่อนด้วย Google Earth Engine &amp; Leaflet Web GIS
+  <!-- Main Applications Section -->
+  <main class="main">
+    <div class="section-header">
+      <div class="section-eyebrow">Core Geospatial Applications</div>
+      <h2 class="section-title">ระบบงานหลักที่เปิดให้บริการ</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="apps-grid">
+      <!-- Card 1: Sentinel-1 & Sentinel-2 Web GIS -->
+      <article class="app-card">
+        <div class="card-banner analytics">
+          <div class="card-banner-top">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                <line x1="8" y1="2" x2="8" y2="18"></line>
+                <line x1="16" y1="6" x2="16" y2="22"></line>
+              </svg>
+            </div>
+            <span class="status-badge">
+              <span class="status-dot"></span>
+              พร้อมใช้งาน
+            </span>
+          </div>
+          <div class="card-banner-titles">
+            <h3>ระบบบริการและวิเคราะห์ภาพถ่ายดาวเทียม</h3>
+            <div class="card-banner-en">Sentinel-1 &amp; Sentinel-2 Web GIS (Google Earth Engine)</div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              เรียกดูและประมวลผลภาพถ่ายดาวเทียมย้อนหลังและล่าสุด ตรวจจับการเปลี่ยนแปลงเชิงพื้นที่ (Change Detection)
+              คำนวณดัชนีพืชพรรณ แหล่งน้ำ พื้นที่เผาไหม้ ภาพเรดาร์ทะลุเมฆ และส่งออกไฟล์พร้อมใช้งานในระบบ GIS
+            </p>
+            <div class="card-tags">
+              <span class="tag">ตรวจจับการเปลี่ยนแปลง</span>
+              <span class="tag">ปรับแต่งสี RGB</span>
+              <span class="tag">ส่งออก GeoTIFF / PNG</span>
+            </div>
+          </div>
+          <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            เข้าสู่ระบบวิเคราะห์ภาพถ่ายดาวเทียม
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 2: Satellite Imagery Archive -->
+      <article class="app-card">
+        <div class="card-banner archive">
+          <div class="card-banner-top">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <span class="status-badge">
+              <span class="status-dot"></span>
+              พร้อมใช้งาน
+            </span>
+          </div>
+          <div class="card-banner-titles">
+            <h3>ระบบคลังภาพถ่ายดาวเทียมแสดงผลบนแผนที่</h3>
+            <div class="card-banner-en">Satellite Imagery Archive &amp; Map Overlay</div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              คลังจัดเก็บและเผยแพร่ภาพถ่ายดาวเทียมรายพื้นที่และรายช่วงเวลา แสดงผลซ้อนทับบนแผนที่ฐานและเส้นเขตแดนอย่างแม่นยำ
+              รองรับการสืบค้นตามชื่อพื้นที่ พิกัด DMS / UTM / MGRS และการสลับดูภาพหลายช่วงเวลา
+            </p>
+            <div class="card-tags">
+              <span class="tag">ซ้อนทับแผนที่ฐาน</span>
+              <span class="tag">รองรับ GeoTIFF อัตโนมัติ</span>
+              <span class="tag">สืบค้นพิกัด DMS / MGRS</span>
+            </div>
+          </div>
+          <a href="archive.html" class="btn-primary teal">
+            เข้าสู่คลังภาพถ่ายดาวเทียม
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <!-- Staff & Documentation Panel -->
+    <section class="staff-panel" aria-label="เครื่องมือสำหรับเจ้าหน้าที่">
+      <div class="staff-header">
+        <div class="staff-title-group">
+          <h3>สำหรับเจ้าหน้าที่และผู้ปฏิบัติงาน</h3>
+          <p>เครื่องมือจัดการคลังข้อมูลและเอกสารอ้างอิงระเบียบวิธีวิเคราะห์ภาพถ่ายดาวเทียม</p>
+        </div>
+        <span class="staff-badge">เฉพาะผู้ได้รับสิทธิ์ / เอกสารอ้างอิง</span>
+      </div>
+
+      <div class="staff-actions">
+        <a href="archive.html" class="staff-btn">
+          <div class="staff-btn-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <span class="staff-btn-title">อัปโหลดภาพเข้าคลัง (GeoTIFF / PNG)</span>
+            <span class="staff-btn-sub">นำเข้าภาพถ่ายดาวเทียมพร้อมพิกัดอ้างอิงเข้าสู่ระบบคลัง</span>
+          </div>
+        </a>
+
+        <button type="button" class="staff-btn" id="openMethodBtn">
+          <div class="staff-btn-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="staff-btn-title">คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</span>
+            <span class="staff-btn-sub">สรุปดัชนีเชิงสเปกตรัม (NDVI, MNDWI, dNBR, SAR) และแนวทางใช้งาน</span>
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Official Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-title">ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</div>
+        <div>Satellite Imagery &amp; Geospatial Information Portal</div>
+      </div>
+      <div class="footer-meta">
+        <span class="footer-status">
+          <span class="status-dot"></span>
+          ระบบเปิดให้บริการตามปกติ
+        </span>
+        <span>•</span>
+        <span>Copernicus Sentinel-1 / Sentinel-2</span>
+      </div>
+    </div>
   </footer>
 
-  <!-- หน้าต่างคู่มือ -->
-  <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeHelpModal()">
+  <!-- Methodology Modal -->
+  <div class="modal-overlay" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>📘 คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</h3>
-        <button class="modal-close" onclick="closeHelpModal()">✕</button>
+        <h3 id="methodModalTitle">คู่มือและระเบียบวิธีวิเคราะห์ข้อมูลภาพถ่ายดาวเทียม</h3>
+        <button type="button" class="modal-close" id="closeMethodBtn" aria-label="ปิดหน้าต่าง">&times;</button>
       </div>
       <div class="modal-body">
-        <p><strong>ใบที่ 1 — ระบบบริการและวิเคราะห์ภาพถ่ายดาวเทียม:</strong> ดูภาพ Sentinel-2 (10 ม.) และเรดาร์ Sentinel-1, เปรียบเทียบก่อน-หลังด้วยวิธี Image Differencing + Morphological Closing (10 ม.), ปักจุดพื้นที่เป้าหมาย และส่งออกไฟล์ .gpkg / .kml / .csv / GeoTIFF</p>
-        <p><strong>ใบที่ 2 — ระบบคลังภาพถ่ายดาวเทียม:</strong> จัดเก็บภาพถ่ายดาวเทียมพร้อมพิกัด (GeoTIFF / PNG) และแสดงซ้อนทับบนแผนที่ฐาน แผนที่ / ดาวเทียม / ภูมิประเทศ</p>
+        <h4>1. ดัชนีและโหมดวิเคราะห์การเปลี่ยนแปลง (Change Detection)</h4>
+        <table class="method-table">
+          <thead>
+            <tr>
+              <th>โหมด / ดัชนี</th>
+              <th>แหล่งข้อมูล</th>
+              <th>วัตถุประสงค์การใช้งาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>NDVI</strong></td>
+              <td>Sentinel-2 (B8, B4)</td>
+              <td>ติดตามการเปลี่ยนแปลงพืชพรรณ การแผ้วถาง หรือการฟื้นตัวของพื้นที่สีเขียว</td>
+            </tr>
+            <tr>
+              <td><strong>MNDWI</strong></td>
+              <td>Sentinel-2 (B3, B11)</td>
+              <td>ตรวจจับการเปลี่ยนแปลงแหล่งน้ำ พื้นที่น้ำท่วมขัง และอ่างเก็บน้ำ</td>
+            </tr>
+            <tr>
+              <td><strong>NDBI</strong></td>
+              <td>Sentinel-2 (B11, B8)</td>
+              <td>ติดตามการขยายตัวของสิ่งปลูกสร้าง ถนน และการปรับหน้าดิน</td>
+            </tr>
+            <tr>
+              <td><strong>dNBR</strong></td>
+              <td>Sentinel-2 (B8, B12)</td>
+              <td>ประเมินพื้นที่เผาไหม้และระดับความรุนแรงของร่องรอยไฟป่า</td>
+            </tr>
+            <tr>
+              <td><strong>SAR (VV/VH)</strong></td>
+              <td>Sentinel-1 (C-Band)</td>
+              <td>ตรวจจับการเปลี่ยนแปลงโครงสร้างและสิ่งปลูกสร้างได้แม้มีเมฆปกคลุม</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>2. แนวทางการส่งออกและการนำเข้าคลังภาพ</h4>
+        <p>
+          • <strong>การส่งออกเพื่อซ้อนทับบนแผนที่:</strong> แนะนำให้ส่งออกไฟล์เป็น <strong>GeoTIFF (.tif 8-bit)</strong>
+          ระบบจะบันทึกพิกัดอ้างอิงอัตโนมัติ (EPSG:3857) เมื่อนำเข้าสู่ระบบคลังภาพ ระบบจะวางตำแหน่งลงบนแผนที่ฐานให้ตรงทันที<br />
+          • <strong>การปิดตัดเมฆก่อนส่งออก:</strong> หากต้องการภาพเต็มเฟรมโดยไม่ให้เกิดช่องว่างสีขาวในโปรแกรม QGIS
+          ให้ปิดตัวเลือก <em>ตัดเมฆอัตโนมัติ</em> ก่อนกดดาวน์โหลดไฟล์ GeoTIFF
+        </p>
       </div>
     </div>
   </div>
 
   <script>
-    function openHelpModal() { document.getElementById('helpModal').classList.add('open'); }
-    function closeHelpModal() { document.getElementById('helpModal').classList.remove('open'); }
+    const methodModal = document.getElementById('methodModal');
+    const openBtns = [
+      document.getElementById('openMethodNav'),
+      document.getElementById('openMethodBtn')
+    ];
+    const closeBtn = document.getElementById('closeMethodBtn');
+
+    openBtns.forEach(btn => {
+      if (btn) btn.addEventListener('click', () => methodModal.classList.add('open'));
+    });
+
+    closeBtn.addEventListener('click', () => methodModal.classList.remove('open'));
+    methodModal.addEventListener('click', (e) => {
+      if (e.target === methodModal) methodModal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') methodModal.classList.remove('open');
+    });
   </script>
 </body>
 </html>
