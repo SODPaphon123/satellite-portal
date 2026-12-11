@@ -378,6 +378,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 6px;
     }
+    .form-control:focus { outline: none; border-color: #2563eb; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .status-box {
       font-size: 12.5px;
@@ -398,6 +399,66 @@
       border-radius: 8px;
     }
     .preview-canvas-wrap img { max-height: 150px; max-width: 100%; border-radius: 4px; }
+
+    /* กล่องพิกัดจุดกลาง (DMS) */
+    .coord-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .coord-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .coord-card-head label { margin-bottom: 0; font-weight: 600; color: #0f172a; }
+    .dms-preview {
+      font-size: 11.5px;
+      color: #047857;
+      margin-top: 5px;
+      min-height: 16px;
+    }
+    .dms-preview.err { color: #dc2626; }
+    .km-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .km-chip {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+    .km-chip:hover, .km-chip.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .adv-bounds {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 12px;
+      color: #475569;
+    }
+    .adv-bounds summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      color: #475569;
+    }
+    .adv-bounds summary:hover { color: #1d4ed8; }
 
     @media (max-width: 820px) {
       .sidebar { width: 290px; }
@@ -426,7 +487,7 @@
       <div class="sidebar-head">
         <div class="search-row">
           <input class="search-input" id="searchInput" type="text"
-            placeholder="🔍 ชื่อพื้นที่ หรือ พิกัด (13.91, 100.62)..."
+            placeholder="🔍 ชื่อพื้นที่ หรือ พิกัด DMS / Lat,Lon..."
             oninput="onSearchTyping()"
             onkeydown="if(event.key==='Enter'){event.preventDefault();runCoordOrTextSearch();}" />
           <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="runCoordOrTextSearch()">📍 ค้นหา</button>
@@ -518,7 +579,7 @@
 
         <div class="form-group">
           <label>ชื่อพื้นที่ / ชื่อภาพ * <small style="color:#64748b;">(ใส่ชื่อเดิมเพื่อรวมหลายวันที่ไว้ในการ์ดเดียวกัน)</small></label>
-          <input class="form-control" id="imgTitle" type="text" required placeholder="เช่น บก.ปภอ.ทบ." list="existingAreaNames" />
+          <input class="form-control" id="imgTitle" type="text" required placeholder="เช่น สนามบินตะแบงมีชัย" list="existingAreaNames" />
           <datalist id="existingAreaNames"></datalist>
         </div>
 
@@ -537,22 +598,58 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label>
-            พิกัดขอบเขตภาพ (WGS84 องศาทศนิยม)
-            <button type="button" class="btn btn-sm" style="margin-left:6px;background:#e0f2fe;color:#0369a1;" onclick="fillCurrentMapBounds()">📍 ใช้กรอบแผนที่ตอนนี้</button>
-          </label>
-          <div class="grid-2" style="margin-top:6px;">
-            <input class="form-control" id="minLat" type="number" step="any" required placeholder="Min Lat (ใต้)" />
-            <input class="form-control" id="maxLat" type="number" step="any" required placeholder="Max Lat (เหนือ)" />
-            <input class="form-control" id="minLon" type="number" step="any" required placeholder="Min Lon (ตะวันตก)" />
-            <input class="form-control" id="maxLon" type="number" step="any" required placeholder="Max Lon (ตะวันออก)" />
+        <!-- พิกัดกึ่งกลางจุดเดียว (DMS) -->
+        <div class="coord-card">
+          <div class="coord-card-head">
+            <label for="centerCoordInput">📍 พิกัดกึ่งกลางภาพ (DMS)</label>
+            <button type="button" class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;" onclick="fillCurrentMapCenter()">📍 ใช้กลางจอตอนนี้</button>
           </div>
+          <input class="form-control" id="centerCoordInput" type="text"
+            placeholder="เช่น 13°45'27.0&quot;N 104°58'16.0&quot;E (รองรับ DMS / Lat,Lon / UTM / MGRS)"
+            oninput="onCenterCoordEdit()" onblur="normalizeCenterCoordDisplay()" />
+          <div id="dmsPreview" class="dms-preview">อัปโหลดไฟล์ .tif จะดึงพิกัดให้อัตโนมัติ หรือใส่พิกัดจุดกลางด้านบนได้เลย</div>
+
+          <div id="frameSizeWrap" class="grid-2" style="margin-top:8px;">
+            <div>
+              <label style="font-size:11.5px; color:#475569; margin-bottom:3px; display:block;">ความกว้างพื้นที่ภาพ (กม.)</label>
+              <input class="form-control" id="frameWidthKm" type="number" step="0.5" min="0.2" max="100" value="3" oninput="onFrameSizeChange()" />
+            </div>
+            <div>
+              <label style="font-size:11.5px; color:#475569; margin-bottom:3px; display:block;">สัดส่วนกรอบภาพ</label>
+              <select class="form-control" id="frameRatio" onchange="onFrameSizeChange()">
+                <option value="auto" selected>อัตโนมัติตามไฟล์ภาพ</option>
+                <option value="2.033">กรอบ PPTX (2.03:1)</option>
+                <option value="1.7778">16:9 เต็มจอ</option>
+                <option value="1">สี่เหลี่ยมจัตุรัส (1:1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="km-chips">
+            <button type="button" class="km-chip" onclick="setFrameWidthKm(1)">1 กม.</button>
+            <button type="button" class="km-chip" onclick="setFrameWidthKm(2)">2 กม.</button>
+            <button type="button" class="km-chip active" onclick="setFrameWidthKm(3)">3 กม.</button>
+            <button type="button" class="km-chip" onclick="setFrameWidthKm(5)">5 กม.</button>
+            <button type="button" class="km-chip" onclick="setFrameWidthKm(10)">10 กม.</button>
+          </div>
+
+          <details class="adv-bounds" id="advBoundsDetails">
+            <summary>⚙️ ดู / ปรับพิกัดขอบทั้ง 4 ด้านเอง (ขั้นสูง)</summary>
+            <div style="margin-top:8px; margin-bottom:6px;">
+              <button type="button" class="btn btn-sm" style="background:#f1f5f9;color:#334155;" onclick="fillCurrentMapBounds()">ใช้กรอบหน้าจอแผนที่ตอนนี้ทั้ง 4 ด้าน</button>
+            </div>
+            <div class="grid-2">
+              <input class="form-control" id="minLat" type="number" step="any" placeholder="Min Lat (ใต้)" oninput="onManualBoundsEdit()" />
+              <input class="form-control" id="maxLat" type="number" step="any" placeholder="Max Lat (เหนือ)" oninput="onManualBoundsEdit()" />
+              <input class="form-control" id="minLon" type="number" step="any" placeholder="Min Lon (ตะวันตก)" oninput="onManualBoundsEdit()" />
+              <input class="form-control" id="maxLon" type="number" step="any" placeholder="Max Lon (ตะวันออก)" oninput="onManualBoundsEdit()" />
+            </div>
+          </details>
         </div>
 
         <div class="form-group">
           <label>หมายเหตุเพิ่มเติม</label>
-          <input class="form-control" id="imgNotes" type="text" placeholder="เช่น ภาพ RGB ตัดเมฆ / ผลเปรียบเทียบ NDVI" />
+          <input class="form-control" id="imgNotes" type="text" placeholder="เช่น ภาพสีจริง TCI ตัดเมฆ / ผลเปรียบเทียบ NDVI" />
         </div>
 
         <button class="btn btn-success" id="uploadSubmitBtn" type="submit" style="width:100%;padding:10px;">💾 บันทึกและแสดงบนแผนที่ทันที</button>
@@ -607,6 +704,8 @@
     const selectedDateByArea = {};  // areaKey -> recordId
     let currentOpacity = 0.90;
     let preparedBlob = null;
+    let uploadedImageAspect = 2.033; // สัดส่วนกว้าง/ยาวของไฟล์ภาพที่เลือก
+    let boundsLockedByGeotiff = false;
     let coordFilter = null;         // { lat, lon }
     let coordMarker = null;
 
@@ -616,33 +715,125 @@
       Object.values(activeAreaOverlays).forEach(entry => entry.layer.setOpacity(currentOpacity));
     }
 
-    // ====== 4. ตัวแปลงพิกัด (DD / DDM / DMS) สำหรับช่องค้นหา ======
+    // ====== 4. ตัวแปลงพิกัด (DMS / DDM / DD / UTM / MGRS) ======
+    function fmtDMS(val, isLat) {
+      const hemi = isLat ? (val >= 0 ? 'N' : 'S') : (val >= 0 ? 'E' : 'W');
+      const av = Math.abs(val);
+      let deg = Math.floor(av);
+      const rem = (av - deg) * 60;
+      let mins = Math.floor(rem);
+      let secs = (rem - mins) * 60;
+      if (secs >= 59.95) { secs = 0; mins += 1; }
+      if (mins >= 60) { mins = 0; deg += 1; }
+      return `${deg}°${String(mins).padStart(2, '0')}'${secs.toFixed(1).padStart(4, '0')}"${hemi}`;
+    }
+
+    function fmtDMSPair(lat, lon) {
+      return `${fmtDMS(lat, true)} ${fmtDMS(lon, false)}`;
+    }
+
+    function utmToLatLon(zone, easting, northing, isNorthern = true) {
+      const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
+      const e2 = f * (2 - f);
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+      const ep2 = e2 / (1 - e2);
+      const x = easting - 500000.0;
+      const y = isNorthern ? northing : northing - 10000000.0;
+      const M = y / k0;
+      const mu = M / (a * (1 - e2 / 4 - (3 * e2 * e2) / 64 - (5 * e2 * e2 * e2) / 256));
+      const phi1 = mu
+        + ((3 * e1) / 2 - (27 * Math.pow(e1, 3)) / 32) * Math.sin(2 * mu)
+        + ((21 * e1 * e1) / 16 - (55 * Math.pow(e1, 4)) / 32) * Math.sin(4 * mu)
+        + ((151 * Math.pow(e1, 3)) / 96) * Math.sin(6 * mu)
+        + ((1097 * Math.pow(e1, 4)) / 512) * Math.sin(8 * mu);
+      const sinP = Math.sin(phi1), cosP = Math.cos(phi1), tanP = Math.tan(phi1);
+      const N1 = a / Math.sqrt(1 - e2 * sinP * sinP);
+      const T1 = tanP * tanP;
+      const C1 = ep2 * cosP * cosP;
+      const R1 = (a * (1 - e2)) / Math.pow(1 - e2 * sinP * sinP, 1.5);
+      const D = x / (N1 * k0);
+      const lat = phi1 - ((N1 * tanP) / R1) * (
+        (D * D) / 2
+        - ((5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Math.pow(D, 4)) / 24
+        + ((61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * Math.pow(D, 6)) / 720
+      );
+      const lon = (
+        D
+        - ((1 + 2 * T1 + C1) * Math.pow(D, 3)) / 6
+        + ((5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Math.pow(D, 5)) / 120
+      ) / cosP;
+      const lonOrigin = (zone - 1) * 6 - 180 + 3;
+      return [(lat * 180) / Math.PI, lonOrigin + (lon * 180) / Math.PI];
+    }
+
+    function mgrsToLatLon(raw) {
+      const s = raw.toUpperCase().replace(/\s+/g, "");
+      const m = s.match(/^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d{2,10})$/);
+      if (!m) return null;
+      const zone = parseInt(m[1], 10), band = m[2], colChar = m[3], rowChar = m[4], digits = m[5];
+      if (digits.length % 2 !== 0) return null;
+      const half = digits.length / 2, mult = Math.pow(10, 5 - half);
+      const ePart = parseInt(digits.slice(0, half), 10) * mult;
+      const nPart = parseInt(digits.slice(half), 10) * mult;
+      const setNum = ((zone - 1) % 6) + 1;
+      const colIdx = ["ABCDEFGH", "JKLMNPQR", "STUVWXYZ"][(setNum - 1) % 3].indexOf(colChar);
+      if (colIdx < 0) return null;
+      const easting = (colIdx + 1) * 100000 + ePart;
+      const rowStr = setNum % 2 === 1 ? "ABCDEFGHJKLMNPQRSTUV" : "FGHJKLMNPQRSTUVABCDE";
+      const rowIdx = rowStr.indexOf(rowChar);
+      if (rowIdx < 0) return null;
+      const minLat = -80 + "CDEFGHJKLMNPQRSTUVWX".indexOf(band) * 8;
+      const minNorthing = minLat >= 0 ? minLat * 110574 : 10000000 + minLat * 110574;
+      let northing = rowIdx * 100000 + nPart;
+      while (northing < minNorthing - 100000) northing += 2000000;
+      return utmToLatLon(zone, easting, northing, band >= "N");
+    }
+
     function parseCoordinate(text) {
-      const s = text.trim();
+      const s = (text || '').trim();
       if (!s) return null;
-      // 1) DD: 13.912, 100.625 หรือ 13.912 100.625
-      let m = s.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);
-      if (m) {
-        const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
-        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
-      }
-      // 2) DMS: 13°54'43.2"N 100°37'30.1"E
-      m = s.match(/(\d+)[°\s]+(\d+)['′\s]+(\d+(?:\.\d+)?)["″\s]*([NS])[\s,]+(\d+)[°\s]+(\d+)['′\s]+(\d+(?:\.\d+)?)["″\s]*([EW])/i);
-      if (m) {
-        let lat = +m[1] + (+m[2] / 60) + (+m[3] / 3600);
-        let lon = +m[5] + (+m[6] / 60) + (+m[7] / 3600);
-        if (m[4].toUpperCase() === 'S') lat = -lat;
-        if (m[8].toUpperCase() === 'W') lon = -lon;
+
+      // 1) MGRS
+      const mgrsRes = mgrsToLatLon(s);
+      if (mgrsRes) return { lat: mgrsRes[0], lon: mgrsRes[1] };
+
+      // 2) UTM (เช่น 47N 674123 1538456)
+      const utmZone = s.toUpperCase().match(/^(\d{1,2})\s*([C-X])\s*[,;\s]+\s*(\d{5,7}(?:\.\d+)?)\s*[E]?\s*[,;\s]+\s*(\d{6,8}(?:\.\d+)?)\s*[N]?$/);
+      if (utmZone) {
+        const [lat, lon] = utmToLatLon(parseInt(utmZone[1], 10), parseFloat(utmZone[3]), parseFloat(utmZone[4]), utmZone[2] >= 'N');
         return { lat, lon };
       }
-      // 3) DDM: 11 26.945 N, 104 57.301 E
-      m = s.match(/(\d+)[°\s]+(\d+(?:\.\d+)?)['′\s]*([NS])[\s,]+(\d+)[°\s]+(\d+(?:\.\d+)?)['′\s]*([EW])/i);
-      if (m) {
-        let lat = +m[1] + (+m[2] / 60);
-        let lon = +m[4] + (+m[5] / 60);
-        if (m[3].toUpperCase() === 'S') lat = -lat;
-        if (m[6].toUpperCase() === 'W') lon = -lon;
-        return { lat, lon };
+
+      // 3) DMS / DDM (เช่น 13°45'27.0"N 104°58'16.0"E หรือ 11 26.945 N, 104 57.301 E)
+      if (/[°'"′″NSEW]/i.test(s)) {
+        const dmsRegex = /([+-]?\d+(?:\.\d+)?)\s*(?:°|d|\s)\s*(\d+(?:\.\d+)?)?\s*(?:'|′|m|\s)?\s*(\d+(?:\.\d+)?)?\s*(?:"|″|s)?\s*([NSEW])/gi;
+        const matches = [];
+        let m;
+        while ((m = dmsRegex.exec(s)) !== null) {
+          const deg = parseFloat(m[1]);
+          const min = m[2] ? parseFloat(m[2]) : 0;
+          const sec = m[3] ? parseFloat(m[3]) : 0;
+          const hemi = (m[4] || '').toUpperCase();
+          let val = Math.abs(deg) + min / 60 + sec / 3600;
+          if (deg < 0 || hemi === 'S' || hemi === 'W') val = -val;
+          matches.push({ val, hemi });
+        }
+        if (matches.length === 2) {
+          let lat = matches[0].val, lon = matches[1].val;
+          if (matches[0].hemi === 'E' || matches[0].hemi === 'W') { lat = matches[1].val; lon = matches[0].val; }
+          if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+        }
+      }
+
+      // 4) DD (13.912, 100.625) หรือ UTM 47N แบบไม่มีโซน
+      const parts = s.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (parts.length >= 2 && !parts.some(isNaN)) {
+        const [a, b] = parts;
+        if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { lat: a, lon: b };
+        if (a >= 100000 && a <= 900000 && b >= 0 && b <= 10000000) {
+          const [lat, lon] = utmToLatLon(47, a, b, true);
+          return { lat, lon };
+        }
       }
       return null;
     }
@@ -660,12 +851,13 @@
       const pt = parseCoordinate(raw);
       if (pt) {
         coordFilter = pt;
+        const dmsTxt = fmtDMSPair(pt.lat, pt.lon);
         if (coordMarker) map.removeLayer(coordMarker);
         coordMarker = L.circleMarker([pt.lat, pt.lon], {
           radius: 8, color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9, weight: 2.5
-        }).addTo(map).bindPopup(`📍 พิกัดที่ค้นหา<br/>${pt.lat.toFixed(6)}, ${pt.lon.toFixed(6)}`).openPopup();
+        }).addTo(map).bindPopup(`📍 พิกัดที่ค้นหา<br/><b>${dmsTxt}</b>`).openPopup();
         map.setView([pt.lat, pt.lon], Math.max(map.getZoom(), 12));
-        document.getElementById('coordBannerText').textContent = `📍 กรองภาพที่คลุม ${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)}`;
+        document.getElementById('coordBannerText').textContent = `📍 กรองภาพที่คลุม ${dmsTxt}`;
         document.getElementById('coordBanner').classList.add('show');
       } else {
         clearCoordFilter(false);
@@ -679,6 +871,126 @@
       document.getElementById('coordBanner').classList.remove('show');
       if (clearInput) document.getElementById('searchInput').value = '';
       renderList();
+    }
+
+    // ====== 4.5 คำนวณขอบเขตจากพิกัดจุดกลาง (DMS) + ความกว้างกรอบ ======
+    function getSelectedRatio() {
+      const val = document.getElementById('frameRatio').value;
+      if (val === 'auto') return uploadedImageAspect || 2.033;
+      return parseFloat(val) || 2.033;
+    }
+
+    function updateKmChipHighlight(km) {
+      document.querySelectorAll('.km-chip').forEach(btn => {
+        const v = parseFloat(btn.textContent);
+        btn.classList.toggle('active', Math.abs(v - km) < 0.01);
+      });
+    }
+
+    function setFrameWidthKm(km) {
+      document.getElementById('frameWidthKm').value = km;
+      updateKmChipHighlight(km);
+      boundsLockedByGeotiff = false;
+      recomputeBoundsFromCenter();
+    }
+
+    function onFrameSizeChange() {
+      const km = parseFloat(document.getElementById('frameWidthKm').value) || 3;
+      updateKmChipHighlight(km);
+      boundsLockedByGeotiff = false;
+      recomputeBoundsFromCenter();
+    }
+
+    function onCenterCoordEdit() {
+      boundsLockedByGeotiff = false;
+      recomputeBoundsFromCenter();
+    }
+
+    function normalizeCenterCoordDisplay() {
+      const raw = document.getElementById('centerCoordInput').value.trim();
+      if (!raw) return;
+      const pt = parseCoordinate(raw);
+      if (pt) {
+        document.getElementById('centerCoordInput').value = fmtDMSPair(pt.lat, pt.lon);
+      }
+    }
+
+    function recomputeBoundsFromCenter() {
+      const raw = document.getElementById('centerCoordInput').value.trim();
+      const previewEl = document.getElementById('dmsPreview');
+      if (!raw) {
+        previewEl.className = 'dms-preview';
+        previewEl.textContent = 'อัปโหลดไฟล์ .tif จะดึงพิกัดให้อัตโนมัติ หรือใส่พิกัดจุดกลางด้านบนได้เลย';
+        return false;
+      }
+      const pt = parseCoordinate(raw);
+      if (!pt) {
+        previewEl.className = 'dms-preview err';
+        previewEl.textContent = '❌ อ่านพิกัดไม่ได้ ลองใส่เช่น 13°45\'27.0"N 104°58\'16.0"E หรือ 13.7575, 104.9711';
+        return false;
+      }
+
+      const widthKm = Math.max(0.2, parseFloat(document.getElementById('frameWidthKm').value) || 3);
+      const ratio = getSelectedRatio();
+      const heightKm = widthKm / ratio;
+      const dLat = (heightKm / 2) / 111.32;
+      const cosLat = Math.max(0.1, Math.cos((pt.lat * Math.PI) / 180));
+      const dLon = (widthKm / 2) / (111.32 * cosLat);
+
+      document.getElementById('minLat').value = (pt.lat - dLat).toFixed(6);
+      document.getElementById('maxLat').value = (pt.lat + dLat).toFixed(6);
+      document.getElementById('minLon').value = (pt.lon - dLon).toFixed(6);
+      document.getElementById('maxLon').value = (pt.lon + dLon).toFixed(6);
+
+      previewEl.className = 'dms-preview';
+      previewEl.textContent = `✅ พิกัด DMS: ${fmtDMSPair(pt.lat, pt.lon)} (กรอบ ${widthKm.toFixed(1)} × ${heightKm.toFixed(2)} กม.)`;
+      return true;
+    }
+
+    function syncCenterFromBounds(minLat, maxLat, minLon, maxLon, sourceLabel = '') {
+      const cLat = (minLat + maxLat) / 2;
+      const cLon = (minLon + maxLon) / 2;
+      const cosLat = Math.max(0.1, Math.cos((cLat * Math.PI) / 180));
+      const widthKm = Math.abs(maxLon - minLon) * 111.32 * cosLat;
+      const heightKm = Math.abs(maxLat - minLat) * 111.32;
+      const dmsTxt = fmtDMSPair(cLat, cLon);
+
+      document.getElementById('centerCoordInput').value = dmsTxt;
+      document.getElementById('frameWidthKm').value = Math.max(0.2, Number(widthKm.toFixed(1)));
+      updateKmChipHighlight(Math.round(widthKm * 10) / 10);
+
+      const previewEl = document.getElementById('dmsPreview');
+      previewEl.className = 'dms-preview';
+      previewEl.textContent = `✅ ${sourceLabel ? sourceLabel + ' — ' : ''}จุดกลาง ${dmsTxt} (${widthKm.toFixed(2)} × ${heightKm.toFixed(2)} กม.)`;
+    }
+
+    function onManualBoundsEdit() {
+      boundsLockedByGeotiff = true;
+      const minLat = parseFloat(document.getElementById('minLat').value);
+      const maxLat = parseFloat(document.getElementById('maxLat').value);
+      const minLon = parseFloat(document.getElementById('minLon').value);
+      const maxLon = parseFloat(document.getElementById('maxLon').value);
+      if ([minLat, maxLat, minLon, maxLon].every(Number.isFinite)) {
+        syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'ปรับขอบเอง');
+      }
+    }
+
+    function fillCurrentMapCenter() {
+      const c = map.getCenter();
+      boundsLockedByGeotiff = false;
+      document.getElementById('centerCoordInput').value = fmtDMSPair(c.lat, c.lng);
+      recomputeBoundsFromCenter();
+    }
+
+    function fillCurrentMapBounds() {
+      const b = map.getBounds();
+      const minLat = b.getSouth(), maxLat = b.getNorth(), minLon = b.getWest(), maxLon = b.getEast();
+      document.getElementById('minLat').value = minLat.toFixed(6);
+      document.getElementById('maxLat').value = maxLat.toFixed(6);
+      document.getElementById('minLon').value = minLon.toFixed(6);
+      document.getElementById('maxLon').value = maxLon.toFixed(6);
+      boundsLockedByGeotiff = true;
+      syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'จากกรอบหน้าจอ');
     }
 
     // ====== 5. ระบบล็อกอินเจ้าหน้าที่ ======
@@ -737,14 +1049,28 @@
       document.getElementById('uploadStatus').className = 'status-box';
       document.getElementById('uploadForm').reset();
       document.getElementById('previewWrap').style.display = 'none';
+      document.getElementById('advBoundsDetails').open = false;
+      document.getElementById('frameWidthKm').value = 3;
+      updateKmChipHighlight(3);
       preparedBlob = null;
+      uploadedImageAspect = 2.033;
+      boundsLockedByGeotiff = false;
+
+      const previewEl = document.getElementById('dmsPreview');
+      previewEl.className = 'dms-preview';
+      previewEl.textContent = 'อัปโหลดไฟล์ .tif จะดึงพิกัดให้อัตโนมัติ หรือใส่พิกัดจุดกลางด้านบนได้เลย';
+
       if (prefillArea) {
         document.getElementById('imgTitle').value = prefillArea.title;
         document.getElementById('imgSensor').value = prefillArea.sensor || 'Sentinel-2';
-        document.getElementById('minLat').value = prefillArea.min_lat;
-        document.getElementById('maxLat').value = prefillArea.max_lat;
-        document.getElementById('minLon').value = prefillArea.min_lon;
-        document.getElementById('maxLon').value = prefillArea.max_lon;
+        if ([prefillArea.min_lat, prefillArea.max_lat, prefillArea.min_lon, prefillArea.max_lon].every(Number.isFinite)) {
+          document.getElementById('minLat').value = prefillArea.min_lat;
+          document.getElementById('maxLat').value = prefillArea.max_lat;
+          document.getElementById('minLon').value = prefillArea.min_lon;
+          document.getElementById('maxLon').value = prefillArea.max_lon;
+          boundsLockedByGeotiff = true;
+          syncCenterFromBounds(prefillArea.min_lat, prefillArea.max_lat, prefillArea.min_lon, prefillArea.max_lon, 'พิกัดเดิมของพื้นที่');
+        }
       }
       openModal('uploadModal');
     }
@@ -771,7 +1097,6 @@
       });
       const groups = [];
       for (const [areaName, items] of mapGroups.entries()) {
-        // เรียงวันที่ล่าสุดขึ้นก่อน
         items.sort((a, b) => (b.capture_date || '').localeCompare(a.capture_date || '') || (b.created_at || '').localeCompare(a.created_at || ''));
         if (!selectedDateByArea[areaName] || !items.some(i => i.id === selectedDateByArea[areaName])) {
           selectedDateByArea[areaName] = items[0].id;
@@ -810,8 +1135,15 @@
     function showAreaOverlay(areaName, rec) {
       hideAreaOverlay(areaName);
       const bounds = [[rec.min_lat, rec.min_lon], [rec.max_lat, rec.max_lon]];
+      const cLat = (rec.min_lat + rec.max_lat) / 2;
+      const cLon = (rec.min_lon + rec.max_lon) / 2;
       const layer = L.imageOverlay(rec.image_url, bounds, { opacity: currentOpacity, interactive: true }).addTo(map);
-      layer.bindPopup(`<strong>${escapeHtml(rec.title)}</strong><br/>📅 วันที่: ${rec.capture_date || '-'}<br/>🛰️ ${escapeHtml(rec.sensor || '-')}`);
+      layer.bindPopup(
+        `<strong>${escapeHtml(rec.title)}</strong><br/>` +
+        `📅 วันที่: ${rec.capture_date || '-'}<br/>` +
+        `📍 ${fmtDMSPair(cLat, cLon)}<br/>` +
+        `🛰️ ${escapeHtml(rec.sensor || '-')}`
+      );
       activeAreaOverlays[areaName] = { recordId: rec.id, layer };
       updateVisibleCount();
     }
@@ -837,7 +1169,6 @@
       selectedDateByArea[areaName] = recordId;
       const rec = archiveRecords.find(r => r.id === recordId);
       if (!rec) return;
-      // กดเปลี่ยนวันที่แล้วแสดงภาพวันนั้นบนแผนที่ทันที
       showAreaOverlay(areaName, rec);
       renderList();
     }
@@ -977,7 +1308,7 @@
       renderList();
     }
 
-    // ====== 7. อ่านไฟล์ GeoTIFF (.tif) อัตโนมัติ ======
+    // ====== 7. อ่านไฟล์ GeoTIFF (.tif) และไฟล์ภาพทั่วไป ======
     async function handleFileSelect(file) {
       if (!file) return;
       preparedBlob = null;
@@ -1018,8 +1349,12 @@
           document.getElementById('maxLat').value = maxLat.toFixed(6);
           document.getElementById('minLon').value = minLon.toFixed(6);
           document.getElementById('maxLon').value = maxLon.toFixed(6);
+          boundsLockedByGeotiff = true;
 
           const origW = image.getWidth(), origH = image.getHeight();
+          if (origW > 0 && origH > 0) uploadedImageAspect = origW / origH;
+          syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'อ่านจาก GeoTIFF อัตโนมัติ');
+
           const scale = Math.min(1, 1800 / Math.max(origW, origH));
           const w = Math.max(1, Math.round(origW * scale));
           const h = Math.max(1, Math.round(origH * scale));
@@ -1074,18 +1409,20 @@
         }
       } else {
         preparedBlob = file;
-        document.getElementById('previewImg').src = URL.createObjectURL(file);
+        const previewUrl = URL.createObjectURL(file);
+        const imgEl = document.getElementById('previewImg');
+        imgEl.onload = () => {
+          if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+            uploadedImageAspect = imgEl.naturalWidth / imgEl.naturalHeight;
+            if (!boundsLockedByGeotiff && document.getElementById('centerCoordInput').value.trim()) {
+              recomputeBoundsFromCenter();
+            }
+          }
+        };
+        imgEl.src = previewUrl;
         document.getElementById('previewWrap').style.display = 'block';
-        showStatus('uploadStatus', 'info', 'ไฟล์ภาพทั่วไป: กรุณากรอกพิกัดขอบเขต หรือกด "📍 ใช้กรอบแผนที่ตอนนี้"');
+        showStatus('uploadStatus', 'info', 'ไฟล์ภาพทั่วไป: ใส่พิกัดกึ่งกลาง (DMS) 1 จุด + เลือกความกว้างกรอบ หรือกด "📍 ใช้กลางจอตอนนี้"');
       }
-    }
-
-    function fillCurrentMapBounds() {
-      const b = map.getBounds();
-      document.getElementById('minLat').value = b.getSouth().toFixed(6);
-      document.getElementById('maxLat').value = b.getNorth().toFixed(6);
-      document.getElementById('minLon').value = b.getWest().toFixed(6);
-      document.getElementById('maxLon').value = b.getEast().toFixed(6);
     }
 
     async function submitUpload(e) {
@@ -1094,6 +1431,22 @@
         showStatus('uploadStatus', 'err', 'กรุณาเลือกไฟล์ภาพก่อนครับ');
         return;
       }
+
+      if (!boundsLockedByGeotiff) {
+        recomputeBoundsFromCenter();
+      }
+
+      const minLat = parseFloat(document.getElementById('minLat').value);
+      const maxLat = parseFloat(document.getElementById('maxLat').value);
+      const minLon = parseFloat(document.getElementById('minLon').value);
+      const maxLon = parseFloat(document.getElementById('maxLon').value);
+
+      if (![minLat, maxLat, minLon, maxLon].every(Number.isFinite) || maxLat <= minLat || maxLon <= minLon) {
+        showStatus('uploadStatus', 'err', 'กรุณาใส่พิกัดกึ่งกลางภาพ (DMS) หรือเลือกไฟล์ GeoTIFF ก่อนบันทึกครับ');
+        document.getElementById('centerCoordInput').focus();
+        return;
+      }
+
       const btn = document.getElementById('uploadSubmitBtn');
       btn.disabled = true;
       showStatus('uploadStatus', 'info', 'กำลังอัปโหลดภาพขึ้น Supabase...');
@@ -1112,10 +1465,10 @@
           capture_date: document.getElementById('imgDate').value || null,
           sensor: document.getElementById('imgSensor').value,
           notes: document.getElementById('imgNotes').value.trim(),
-          min_lat: parseFloat(document.getElementById('minLat').value),
-          max_lat: parseFloat(document.getElementById('maxLat').value),
-          min_lon: parseFloat(document.getElementById('minLon').value),
-          max_lon: parseFloat(document.getElementById('maxLon').value),
+          min_lat: minLat,
+          max_lat: maxLat,
+          min_lon: minLon,
+          max_lon: maxLon,
           image_url: pubData.publicUrl,
           storage_path: fileName
         };
