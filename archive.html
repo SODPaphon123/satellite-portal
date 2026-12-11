@@ -321,7 +321,7 @@
     }
     .boundary-pill {
       padding: 6px 14px;
-      gap: 10px;
+      gap: 8px;
     }
     .bnd-check {
       display: inline-flex;
@@ -346,12 +346,6 @@
       border-radius: 999px;
     }
     .swatch-red { background: #dc2626; border: 1px solid #991b1b; }
-    .swatch-amber { background: #f59e0b; border: 1px solid #b45309; }
-    .bnd-sep {
-      width: 1px;
-      height: 16px;
-      background: #cbd5e1;
-    }
     .base-btn {
       font-family: inherit;
       font-size: 12.5px;
@@ -366,19 +360,6 @@
     }
     .base-btn.active { background: #2563eb; color: #ffffff; }
     .base-btn:hover:not(.active) { background: #f1f5f9; }
-    .dock-select {
-      font-family: inherit;
-      font-size: 12.5px;
-      padding: 4px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #1e293b;
-      outline: none;
-      max-width: 170px;
-      cursor: pointer;
-    }
-    .dock-select:focus { border-color: #2563eb; }
 
     /* Modal */
     .modal-backdrop {
@@ -588,7 +569,7 @@
       </div>
     </div>
 
-    <!-- แถบเขตแดนและจังหวัด (มุมล่างซ้าย) -->
+    <!-- แถบเส้นเขตแดน (มุมล่างซ้าย) -->
     <div class="map-dock">
       <div class="dock-pill boundary-pill">
         <label class="bnd-check">
@@ -596,15 +577,6 @@
           <span class="swatch-line swatch-red"></span>
           <span>เส้นเขตแดน</span>
         </label>
-        <span class="bnd-sep"></span>
-        <label class="bnd-check">
-          <input type="checkbox" id="chk-prov" onchange="toggleProvinces(this.checked)" />
-          <span class="swatch-line swatch-amber"></span>
-          <span>ขอบเขตจังหวัด</span>
-        </label>
-        <select class="dock-select" id="provSelect" onchange="jumpToProvince(this.value)">
-          <option value="">-- ไปจังหวัด --</option>
-        </select>
       </div>
     </div>
   </div>
@@ -741,9 +713,8 @@
     const SUPABASE_KEY = "sb_publishable_2-KvZwcPChmDc75Y30Skvw_0MBDoeAZ";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ไฟล์ขอบเขตของพี่เอง (วางไว้ในโฟลเดอร์เดียวกับ archive.html)
+    // ไฟล์เส้นเขตแดนของพี่เอง (วางไว้ในโฟลเดอร์เดียวกับ archive.html)
     const BORDER_GEOJSON_URL = "./thailand_border.geojson";
-    const PROVINCES_GEOJSON_URL = "./thailand_provinces.geojson";
 
     proj4.defs("EPSG:32647", "+proj=utm +zone=47 +datum=WGS84 +units=m +no_defs");
     proj4.defs("EPSG:32648", "+proj=utm +zone=48 +datum=WGS84 +units=m +no_defs");
@@ -751,9 +722,7 @@
     // ====== 2. ตั้งค่าแผนที่ Leaflet ======
     const map = L.map('map', { zoomControl: true }).setView([13.7563, 100.5018], 6);
 
-    // ชั้นวางเส้นเขตแดน/จังหวัด ให้อยู่เหนือภาพดาวเทียมเสมอ
-    map.createPane('boundaryPane');
-    map.getPane('boundaryPane').style.zIndex = 460;
+    // ชั้นวางเส้นเขตแดนให้อยู่เหนือภาพดาวเทียมเสมอ
     map.createPane('borderPane');
     map.getPane('borderPane').style.zIndex = 470;
     map.getPane('borderPane').style.pointerEvents = 'none';
@@ -780,16 +749,10 @@
       });
     }
 
-    // ====== 2.5 เส้นเขตแดนประเทศไทย & ขอบเขตจังหวัด ======
+    // ====== 2.5 เส้นเขตแดนประเทศไทย ======
     let borderLayer = null;
     let borderVisible = false;
     let borderLoading = false;
-
-    let provincesLayer = null;
-    let provincesVisible = false;
-    let provincesData = null;
-    let provincesLoading = false;
-    const provinceLayerMap = {};
 
     async function toggleBorder(forceShow = null) {
       const wantShow = forceShow !== null ? forceShow : !borderVisible;
@@ -815,7 +778,6 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const geojson = await res.json();
 
-        // เส้นทึบสีแดงเส้นเดียว เหมือน Sentinel Viewer
         borderLayer = L.geoJSON(geojson, {
           pane: 'borderPane',
           interactive: false,
@@ -827,92 +789,6 @@
         if (chk) chk.checked = false;
       } finally {
         borderLoading = false;
-      }
-    }
-
-    async function ensureProvincesLoaded() {
-      if (provincesData) return provincesData;
-      if (provincesLoading) return null;
-      provincesLoading = true;
-      try {
-        const res = await fetch(PROVINCES_GEOJSON_URL);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        provincesData = await res.json();
-
-        const getNameTh = p => p?.name_th || p?.pro_th || p?.name_en || p?.pro_en || '';
-        const getCode = p => p?.pcode || p?.pro_code || getNameTh(p);
-
-        const features = (provincesData.features || []).slice().sort((a, b) =>
-          getNameTh(a.properties).localeCompare(getNameTh(b.properties), 'th')
-        );
-        const sel = document.getElementById('provSelect');
-        sel.innerHTML = '<option value="">-- ไปจังหวัด --</option>' +
-          features.map(f => {
-            const p = f.properties || {};
-            const code = getCode(p);
-            const name = getNameTh(p) || code;
-            return `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`;
-          }).join('');
-
-        // เส้นทึบสีเหลืองทอง เหมือน Sentinel Viewer
-        provincesLayer = L.geoJSON(provincesData, {
-          pane: 'boundaryPane',
-          style: {
-            color: '#f59e0b',
-            weight: 1.8,
-            opacity: 0.95,
-            fillColor: '#f59e0b',
-            fillOpacity: 0
-          },
-          onEachFeature: (feature, layer) => {
-            const p = feature.properties || {};
-            const code = getCode(p);
-            const name = getNameTh(p);
-            provinceLayerMap[code] = layer;
-            if (name) {
-              const label = name.includes('กรุงเทพ') ? name : `จ.${name}`;
-              layer.bindTooltip(label, { sticky: true, direction: 'top' });
-            }
-          }
-        });
-        return provincesData;
-      } catch (err) {
-        console.error('โหลดขอบเขตจังหวัดไม่สำเร็จ:', err);
-        return null;
-      } finally {
-        provincesLoading = false;
-      }
-    }
-
-    async function toggleProvinces(forceShow = null) {
-      const wantShow = forceShow !== null ? forceShow : !provincesVisible;
-      const chk = document.getElementById('chk-prov');
-      if (chk) chk.checked = wantShow;
-
-      if (!wantShow) {
-        if (provincesLayer && map.hasLayer(provincesLayer)) map.removeLayer(provincesLayer);
-        provincesVisible = false;
-        return;
-      }
-
-      if (!provincesLayer) {
-        await ensureProvincesLoaded();
-      }
-      if (provincesLayer) {
-        provincesLayer.addTo(map);
-        provincesVisible = true;
-      } else if (chk) {
-        chk.checked = false;
-      }
-    }
-
-    async function jumpToProvince(code) {
-      if (!code) return;
-      await ensureProvincesLoaded();
-      const layer = provinceLayerMap[code];
-      if (layer) {
-        if (!provincesVisible) await toggleProvinces(true);
-        map.fitBounds(layer.getBounds(), { padding: [30, 30] });
       }
     }
 
@@ -1718,7 +1594,6 @@
     initAuth();
     loadArchive();
     toggleBorder(true);
-    ensureProvincesLoaded();
   </script>
 </body>
 </html>
