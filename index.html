@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #222222;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* แถบเมนูด้านบน (สีขาว สไตล์ Portal) */
+    .navbar {
+      background: #ffffff;
+      color: #334155;
+      height: 58px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 18px 2px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: #0f172a;
+      border-bottom-color: #2563eb;
+    }
+    .nav-login {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-login:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    /* แบนเนอร์ Hero โทนม่วง-น้ำเงิน-เขียวแผนที่ดาวเทียม */
+    .hero {
+      position: relative;
+      height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 35%, rgba(16, 185, 129, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 82% 65%, rgba(6, 182, 212, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(126, 34, 206, 0.45) 0%, transparent 65%),
+        linear-gradient(135deg, #1e1145 0%, #3b0764 45%, #164e63 100%);
+    }
+    /* ลายกริดแผนที่และโพลีกอนจางๆ */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 30% 70%, rgba(20, 184, 166, 0.22) 0 120px, transparent 121px),
+        radial-gradient(circle at 75% 25%, rgba(168, 85, 247, 0.22) 0 150px, transparent 151px);
+      background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%;
+      opacity: 0.7;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hero-emblem {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2.5px solid #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+    .hero-title {
+      font-size: clamp(24px, 3.4vw, 38px);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    /* โซนการ์ดแอปพลิเคชัน (พื้นหลังเทาเข้ม #222222) */
+    .apps-section {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 46px 24px 36px;
+      flex: 1;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-thumb {
+      position: relative;
+      height: 195px;
+      border-radius: 2px;
+      overflow: hidden;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease;
+    }
+    .app-card:hover .card-thumb {
+      transform: translateY(-3px);
+    }
+    .thumb-1 {
+      background:
+        linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.62) 60%, rgba(14, 165, 233, 0.45) 100%),
+        radial-gradient(circle at 80% 30%, #38bdf8 0%, #1e3a8a 55%, #0f172a 100%);
+    }
+    .thumb-2 {
+      background:
+        linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 94, 89, 0.68) 60%, rgba(56, 189, 248, 0.45) 100%),
+        radial-gradient(circle at 85% 75%, #2dd4bf 0%, #0f766e 50%, #1e293b 100%);
+    }
+    .thumb-3 {
+      background:
+        linear-gradient(105deg, rgba(24, 24, 27, 0.9) 0%, rgba(127, 29, 29, 0.65) 60%, rgba(234, 88, 12, 0.45) 100%),
+        radial-gradient(circle at 82% 45%, #fb923c 0%, #991b1b 55%, #18181b 100%);
+    }
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.4);
+    }
+    .card-badge.soon {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border-color: rgba(253, 230, 138, 0.35);
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      max-width: 88%;
+    }
+    .card-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 300;
+    }
+    .card-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      background: transparent;
+      border: 1.5px solid #cbd5e1;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 2px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .card-btn:hover {
+      background: #ffffff;
+      color: #111827;
+      border-color: #ffffff;
+    }
+
+    /* โซนสำหรับเจ้าหน้าที่ */
+    .staff-section {
+      max-width: 1080px;
+      width: 100%;
+      margin: 26px auto 48px;
+      padding: 28px 24px 0;
+      border-top: 1px solid #333333;
+      text-align: center;
+    }
+    .staff-heading {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+    .staff-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .staff-btn {
+      text-decoration: none;
+      color: #e2e8f0;
+      background: #2f2f2f;
+      border: 1px solid #4b5563;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .staff-btn:hover {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: #9ca3af;
+      background: #1a1a1a;
+      border-top: 1px solid #2d2d2d;
+    }
+
+    /* Modal คู่มือ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      color: #1e293b;
+      max-width: 560px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .modal-body p { font-size: 13.5px; line-height: 1.65; margin-bottom: 10px; color: #334155; }
+    .modal-body ul { padding-left: 18px; font-size: 13px; line-height: 1.7; color: #334155; }
+  </style>
+</head>
+<body>
+
+  <!-- แถบเมนูด้านบน -->
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="#" class="active">หน้าหลัก</a>
+      <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">แผนที่วิเคราะห์</a>
+      <a href="archive.html" target="_blank" rel="noopener">คลังภาพดาวเทียม</a>
+      <a onclick="openHelpModal()">ตัวช่วย / ระเบียบวิธี</a>
+    </div>
+    <button class="nav-login" onclick="window.open('archive.html#upload', '_blank')">ลงชื่อเข้าใช้</button>
+  </nav>
+
+  <!-- แบนเนอร์หลัก -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-emblem" aria-label="โลโก้ระบบ">
+        <!-- ไอคอนลูกโลกและดาวเทียม (เปลี่ยนเป็นรูปโลโก้ของพี่เองได้ภายหลัง) -->
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3.6 9h16.8M3.6 15h16.8"></path>
+          <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"></path>
+        </svg>
+      </div>
+      <h1 class="hero-title">ระบบเผยแพร่ข้อมูลภาพถ่ายดาวเทียม</h1>
+    </div>
+  </header>
+
+  <!-- โซนการ์ดระบบย่อย -->
+  <main class="apps-section">
+    <div class="card-grid">
+
+      <!-- ใบที่ 1: เว็บวิเคราะห์ Sentinel-1 & 2 เดิมของเรา -->
+      <article class="app-card">
+        <div class="card-thumb thumb-1">
+          <span class="card-badge">พร้อมใช้งาน</span>
+          <div class="card-title">ระบบบริการและวิเคราะห์<br />ภาพถ่ายดาวเทียม</div>
+          <div class="card-sub">Sentinel-1 &amp; Sentinel-2 Web GIS (GEE)</div>
+        </div>
+        <a class="card-btn" href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
+      </article>
+
+      <!-- ใบที่ 2: คลังเก็บภาพถ่ายดาวเทียม + แสดงบนแผนที่ -->
+      <article class="app-card">
+        <div class="card-thumb thumb-2">
+          <span class="card-badge soon">กำลังเชื่อมต่อ Supabase</span>
+          <div class="card-title">ระบบคลังภาพถ่ายดาวเทียม<br />แสดงผลบนแผนที่</div>
+          <div class="card-sub">Satellite Imagery Archive &amp; Map Overlay</div>
+        </div>
+        <a class="card-btn" href="archive.html" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
+      </article>
+
+      <!-- ใบที่ 3: เตรียมไว้สำหรับระบบในอนาคต -->
+      <article class="app-card">
+        <div class="card-thumb thumb-3">
+          <span class="card-badge soon">เร็วๆ นี้</span>
+          <div class="card-title">ระบบติดตามจุดความร้อน<br />และสถานการณ์ไฟป่า</div>
+          <div class="card-sub">Fire Information &amp; Burned Area Monitoring</div>
+        </div>
+        <a class="card-btn" href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- โซนสำหรับเจ้าหน้าที่ -->
+  <section class="staff-section">
+    <h2 class="staff-heading">สำหรับเจ้าหน้าที่</h2>
+    <div class="staff-actions">
+      <a class="staff-btn" href="archive.html#upload" target="_blank" rel="noopener">📤 อัปโหลดภาพเข้าคลัง (GeoTIFF / PNG)</a>
+      <button class="staff-btn" onclick="openHelpModal()">📘 คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</button>
+    </div>
+  </section>
+
+  <footer>
+    ระบบเผยแพร่และวิเคราะห์ข้อมูลภาพถ่ายดาวเทียม • ขับเคลื่อนด้วย Google Earth Engine &amp; Leaflet Web GIS
+  </footer>
+
+  <!-- หน้าต่างคู่มือ -->
+  <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeHelpModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📘 คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</h3>
+        <button class="modal-close" onclick="closeHelpModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>ใบที่ 1 — ระบบบริการและวิเคราะห์ภาพถ่ายดาวเทียม:</strong> ดูภาพ Sentinel-2 (10 ม.) และเรดาร์ Sentinel-1, เปรียบเทียบก่อน-หลังด้วยวิธี Image Differencing + Morphological Closing (10 ม.), ปักจุดพื้นที่เป้าหมาย และส่งออกไฟล์ .gpkg / .kml / .csv / GeoTIFF</p>
+        <p><strong>ใบที่ 2 — ระบบคลังภาพถ่ายดาวเทียม:</strong> จัดเก็บภาพถ่ายดาวเทียมพร้อมพิกัด (GeoTIFF / PNG) และแสดงซ้อนทับบนแผนที่ฐาน แผนที่ / ดาวเทียม / ภูมิประเทศ</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openHelpModal() { document.getElementById('helpModal').classList.add('open'); }
+    function closeHelpModal() { document.getElementById('helpModal').classList.remove('open'); }
+  </script>
+</body>
+</html>
