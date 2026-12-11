@@ -18,7 +18,7 @@
       flex-direction: column;
     }
 
-    /* แถบเมนูด้านบน (สีขาว สไตล์ Portal) */
+    /* แถบเมนูด้านบน */
     .navbar {
       background: #ffffff;
       color: #334155;
@@ -69,7 +69,7 @@
       border-color: #94a3b8;
     }
 
-    /* แบนเนอร์ Hero โทนม่วง-น้ำเงิน-เขียวแผนที่ดาวเทียม */
+    /* แบนเนอร์ Hero */
     .hero {
       position: relative;
       height: 330px;
@@ -84,7 +84,6 @@
         radial-gradient(circle at 50% 50%, rgba(126, 34, 206, 0.45) 0%, transparent 65%),
         linear-gradient(135deg, #1e1145 0%, #3b0764 45%, #164e63 100%);
     }
-    /* ลายกริดแผนที่และโพลีกอนจางๆ */
     .hero::before {
       content: "";
       position: absolute;
@@ -126,7 +125,7 @@
       text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
     }
 
-    /* โซนการ์ดแอปพลิเคชัน (พื้นหลังเทาเข้ม #222222) */
+    /* โซนการ์ดแอปพลิเคชัน (จัดกึ่งกลาง 2 ใบ) */
     .apps-section {
       max-width: 1080px;
       width: 100%;
@@ -135,9 +134,11 @@
       flex: 1;
     }
     .card-grid {
+      max-width: 760px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
     }
     .app-card {
       display: flex;
@@ -146,10 +147,10 @@
     }
     .card-thumb {
       position: relative;
-      height: 195px;
+      height: 200px;
       border-radius: 2px;
       overflow: hidden;
-      padding: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -169,11 +170,6 @@
       background:
         linear-gradient(105deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 94, 89, 0.68) 60%, rgba(56, 189, 248, 0.45) 100%),
         radial-gradient(circle at 85% 75%, #2dd4bf 0%, #0f766e 50%, #1e293b 100%);
-    }
-    .thumb-3 {
-      background:
-        linear-gradient(105deg, rgba(24, 24, 27, 0.9) 0%, rgba(127, 29, 29, 0.65) 60%, rgba(234, 88, 12, 0.45) 100%),
-        radial-gradient(circle at 82% 45%, #fb923c 0%, #991b1b 55%, #18181b 100%);
     }
     .card-badge {
       position: absolute;
@@ -198,7 +194,7 @@
       line-height: 1.35;
       color: #ffffff;
       text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-      max-width: 88%;
+      max-width: 90%;
     }
     .card-sub {
       margin-top: 8px;
@@ -314,7 +310,6 @@
       font-size: 16px;
     }
     .modal-body p { font-size: 13.5px; line-height: 1.65; margin-bottom: 10px; color: #334155; }
-    .modal-body ul { padding-left: 18px; font-size: 13px; line-height: 1.7; color: #334155; }
   </style>
 </head>
 <body>
@@ -334,7 +329,6 @@
   <header class="hero">
     <div class="hero-content">
       <div class="hero-emblem" aria-label="โลโก้ระบบ">
-        <!-- ไอคอนลูกโลกและดาวเทียม (เปลี่ยนเป็นรูปโลโก้ของพี่เองได้ภายหลัง) -->
         <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"></circle>
           <path d="M3.6 9h16.8M3.6 15h16.8"></path>
@@ -345,7 +339,7 @@
     </div>
   </header>
 
-  <!-- โซนการ์ดระบบย่อย -->
+  <!-- โซนการ์ดระบบย่อย (2 ใบจัดกึ่งกลาง) -->
   <main class="apps-section">
     <div class="card-grid">
 
@@ -367,16 +361,6 @@
           <div class="card-sub">Satellite Imagery Archive &amp; Map Overlay</div>
         </div>
         <a class="card-btn" href="archive.html" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
-      </article>
-
-      <!-- ใบที่ 3: เตรียมไว้สำหรับระบบในอนาคต -->
-      <article class="app-card">
-        <div class="card-thumb thumb-3">
-          <span class="card-badge soon">เร็วๆ นี้</span>
-          <div class="card-title">ระบบติดตามจุดความร้อน<br />และสถานการณ์ไฟป่า</div>
-          <div class="card-sub">Fire Information &amp; Burned Area Monitoring</div>
-        </div>
-        <a class="card-btn" href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener">เข้าสู่แอปพลิเคชัน</a>
       </article>
 
     </div>
