@@ -288,34 +288,40 @@
     /* แผนที่ */
     #map { flex: 1; height: 100%; z-index: 1; }
 
-    /* แถบสลับแผนที่ฐาน + ความทึบ + เขตแดน */
+    /* แถบเขตแดน (มุมล่างซ้าย) */
     .map-dock {
       position: absolute;
       left: 380px;
-      bottom: 20px;
+      bottom: 18px;
       z-index: 600;
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
     }
+
+    /* แถบสลับแผนที่ฐาน (มุมขวาบน) */
+    .basemap-dock {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 600;
+    }
+
     .dock-pill {
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(6px);
-      border-radius: 10px;
-      padding: 6px 10px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(203, 213, 225, 0.9);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       font-size: 12.5px;
       flex-wrap: wrap;
     }
     .boundary-pill {
-      border-radius: 999px;
       padding: 6px 14px;
       gap: 10px;
-      border: 1px solid rgba(203, 213, 225, 0.9);
     }
     .bnd-check {
       display: inline-flex;
@@ -349,13 +355,14 @@
     .base-btn {
       font-family: inherit;
       font-size: 12.5px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       border: none;
-      border-radius: 7px;
+      border-radius: 999px;
       background: transparent;
       color: #334155;
       cursor: pointer;
       font-weight: 500;
+      transition: all 0.15s;
     }
     .base-btn.active { background: #2563eb; color: #ffffff; }
     .base-btn:hover:not(.active) { background: #f1f5f9; }
@@ -572,7 +579,16 @@
     <!-- แผนที่ -->
     <div id="map"></div>
 
-    <!-- แถบสลับแผนที่ฐาน + ความทึบ + เขตแดน -->
+    <!-- แถบสลับแผนที่ฐาน (มุมขวาบน) -->
+    <div class="basemap-dock">
+      <div class="dock-pill">
+        <button class="base-btn active" id="btn-osm" onclick="setBasemap('osm')">🗺️ แผนที่</button>
+        <button class="base-btn" id="btn-esri" onclick="setBasemap('esri')">🛰️ ดาวเทียม</button>
+        <button class="base-btn" id="btn-topo" onclick="setBasemap('topo')">⛰️ ภูมิประเทศ</button>
+      </div>
+    </div>
+
+    <!-- แถบเขตแดนและจังหวัด (มุมล่างซ้าย) -->
     <div class="map-dock">
       <div class="dock-pill boundary-pill">
         <label class="bnd-check">
@@ -589,16 +605,6 @@
         <select class="dock-select" id="provSelect" onchange="jumpToProvince(this.value)">
           <option value="">-- ไปจังหวัด --</option>
         </select>
-      </div>
-      <div class="dock-pill">
-        <span>ความทึบภาพ:</span>
-        <input type="range" id="opacityRange" min="10" max="100" value="90" oninput="updateOpacity(this.value)" />
-        <strong id="opacityVal">90%</strong>
-      </div>
-      <div class="dock-pill">
-        <button class="base-btn active" id="btn-osm" onclick="setBasemap('osm')">🗺️ แผนที่</button>
-        <button class="base-btn" id="btn-esri" onclick="setBasemap('esri')">🛰️ ดาวเทียม</button>
-        <button class="base-btn" id="btn-topo" onclick="setBasemap('topo')">⛰️ ภูมิประเทศ</button>
       </div>
     </div>
   </div>
@@ -915,18 +921,12 @@
     let archiveRecords = [];
     const activeAreaOverlays = {};  // areaKey -> { recordId, layer }
     const selectedDateByArea = {};  // areaKey -> recordId
-    let currentOpacity = 0.90;
+    const IMAGE_OPACITY = 1.0;      // แสดงภาพชัดเต็ม 100%
     let preparedBlob = null;
     let uploadedImageAspect = 2.033; // สัดส่วนกว้าง/ยาวของไฟล์ภาพที่เลือก
     let boundsLockedByGeotiff = false;
     let coordFilter = null;         // { lat, lon }
     let coordMarker = null;
-
-    function updateOpacity(val) {
-      currentOpacity = Number(val) / 100;
-      document.getElementById('opacityVal').textContent = val + '%';
-      Object.values(activeAreaOverlays).forEach(entry => entry.layer.setOpacity(currentOpacity));
-    }
 
     // ====== 4. ตัวแปลงพิกัด (DMS / DDM / DD / UTM / MGRS) ======
     function fmtDMS(val, isLat) {
@@ -1350,7 +1350,7 @@
       const bounds = [[rec.min_lat, rec.min_lon], [rec.max_lat, rec.max_lon]];
       const cLat = (rec.min_lat + rec.max_lat) / 2;
       const cLon = (rec.min_lon + rec.max_lon) / 2;
-      const layer = L.imageOverlay(rec.image_url, bounds, { opacity: currentOpacity, interactive: true }).addTo(map);
+      const layer = L.imageOverlay(rec.image_url, bounds, { opacity: IMAGE_OPACITY, interactive: true }).addTo(map);
       layer.bindPopup(
         `<strong>${escapeHtml(rec.title)}</strong><br/>` +
         `📅 วันที่: ${rec.capture_date || '-'}<br/>` +
