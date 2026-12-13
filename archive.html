@@ -278,7 +278,7 @@
     }
     .img-actions button, .img-actions a {
       flex: 1;
-      min-width: 68px;
+      min-width: 62px;
       text-align: center;
       text-decoration: none;
       font-family: inherit;
@@ -296,9 +296,11 @@
       border-color: #6ee7b7;
       background: #ecfdf5;
       font-weight: 600;
-      flex: 1.4;
+      flex: 1.35;
     }
     .img-actions .drive-btn:hover { background: #d1fae5; }
+    .img-actions .edit-btn { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+    .img-actions .edit-btn:hover { background: #fef3c7; }
     .img-actions .add-date-btn { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
     .img-actions .add-date-btn:hover { background: #dbeafe; }
     .img-actions .del-btn { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
@@ -456,6 +458,21 @@
       border-radius: 8px;
     }
     .preview-canvas-wrap img { max-height: 150px; max-width: 100%; border-radius: 4px; }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .inline-check input { width: 15px; height: 15px; accent-color: #2563eb; cursor: pointer; }
 
     /* กล่องพิกัดจุดกลาง (DMS) */
     .coord-card {
@@ -721,6 +738,67 @@
         </div>
 
         <button class="btn btn-success" id="uploadSubmitBtn" type="submit" style="width:100%;padding:10px;">💾 บันทึกและแสดงบนแผนที่ทันที</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขข้อมูลภาพ -->
+  <div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeModal('editModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>✏️ แก้ไขข้อมูลภาพ</h3>
+        <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="status-box" id="editStatus"></div>
+      <form id="editForm" onsubmit="submitEdit(event)">
+        <input type="hidden" id="editRecordId" />
+        <input type="hidden" id="editOldAreaName" />
+
+        <div class="form-group">
+          <label>ชื่อพื้นที่ *</label>
+          <input class="form-control" id="editTitle" type="text" required list="existingAreaNames" />
+          <label class="inline-check" id="editRenameAllWrap" style="display:none;">
+            <input type="checkbox" id="editRenameAll" checked />
+            <span id="editRenameAllLabel">เปลี่ยนชื่อพื้นที่นี้ทุกวันพร้อมกัน</span>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>วันที่ถ่ายภาพ *</label>
+            <input class="form-control" id="editDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label>ประเภทดาวเทียม</label>
+            <select class="form-control" id="editSensor">
+              <option value="Sentinel-2">Sentinel-2</option>
+              <option value="Sentinel-1 SAR">Sentinel-1 SAR</option>
+              <option value="Drone / อื่นๆ">Drone / อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>🔗 ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive)</label>
+          <input class="form-control" id="editDriveUrl" type="url" placeholder="https://drive.google.com/file/d/..." />
+        </div>
+
+        <div class="form-group">
+          <label>หมายเหตุเพิ่มเติม</label>
+          <input class="form-control" id="editNotes" type="text" placeholder="เช่น ภาพสีจริง TCI / ผลเปรียบเทียบ NDVI" />
+        </div>
+
+        <details class="adv-bounds" id="editBoundsDetails" style="margin-bottom:14px;">
+          <summary>⚙️ แก้ไขพิกัดขอบภาพทั้ง 4 ด้าน (ถ้าต้องการ)</summary>
+          <div class="grid-2" style="margin-top:8px;">
+            <input class="form-control" id="editMinLat" type="number" step="any" placeholder="Min Lat (ใต้)" />
+            <input class="form-control" id="editMaxLat" type="number" step="any" placeholder="Max Lat (เหนือ)" />
+            <input class="form-control" id="editMinLon" type="number" step="any" placeholder="Min Lon (ตะวันตก)" />
+            <input class="form-control" id="editMaxLon" type="number" step="any" placeholder="Max Lon (ตะวันออก)" />
+          </div>
+        </details>
+
+        <button class="btn btn-primary" id="editSubmitBtn" type="submit" style="width:100%;padding:10px;">💾 บันทึกการแก้ไข</button>
       </form>
     </div>
   </div>
@@ -1188,6 +1266,138 @@
       openModal('uploadModal');
     }
 
+    function openEditModal(recordId, areaName) {
+      if (!currentUser) {
+        openModal('loginModal');
+        return;
+      }
+      const rec = archiveRecords.find(r => r.id === recordId);
+      if (!rec) return;
+
+      document.getElementById('editStatus').className = 'status-box';
+      document.getElementById('editRecordId').value = rec.id;
+      document.getElementById('editOldAreaName').value = areaName;
+      document.getElementById('editTitle').value = rec.title || '';
+      document.getElementById('editDate').value = rec.capture_date || '';
+      document.getElementById('editSensor').value = rec.sensor || 'Sentinel-2';
+      document.getElementById('editDriveUrl').value = rec.drive_url || '';
+      document.getElementById('editNotes').value = rec.notes || '';
+      document.getElementById('editMinLat').value = rec.min_lat ?? '';
+      document.getElementById('editMaxLat').value = rec.max_lat ?? '';
+      document.getElementById('editMinLon').value = rec.min_lon ?? '';
+      document.getElementById('editMaxLon').value = rec.max_lon ?? '';
+      document.getElementById('editBoundsDetails').open = false;
+
+      const sameAreaCount = archiveRecords.filter(r => getAreaKey(r) === areaName).length;
+      const renameWrap = document.getElementById('editRenameAllWrap');
+      if (sameAreaCount > 1) {
+        renameWrap.style.display = 'flex';
+        document.getElementById('editRenameAll').checked = true;
+        document.getElementById('editRenameAllLabel').textContent =
+          `เปลี่ยนชื่อพื้นที่นี้ทุกวันพร้อมกัน (${sameAreaCount} วัน — จะได้รวมอยู่ในการ์ดเดิม)`;
+      } else {
+        renameWrap.style.display = 'none';
+        document.getElementById('editRenameAll').checked = false;
+      }
+
+      openModal('editModal');
+    }
+
+    async function submitEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editRecordId').value;
+      const oldAreaName = document.getElementById('editOldAreaName').value;
+      const newTitle = document.getElementById('editTitle').value.trim();
+      const captureDate = document.getElementById('editDate').value || null;
+      const sensor = document.getElementById('editSensor').value;
+      const driveUrl = document.getElementById('editDriveUrl').value.trim() || null;
+      const notes = document.getElementById('editNotes').value.trim();
+      const minLat = parseFloat(document.getElementById('editMinLat').value);
+      const maxLat = parseFloat(document.getElementById('editMaxLat').value);
+      const minLon = parseFloat(document.getElementById('editMinLon').value);
+      const maxLon = parseFloat(document.getElementById('editMaxLon').value);
+      const renameAll = document.getElementById('editRenameAll').checked;
+
+      if (!newTitle) {
+        showStatus('editStatus', 'err', 'กรุณาระบุชื่อพื้นที่ครับ');
+        return;
+      }
+      if (![minLat, maxLat, minLon, maxLon].every(Number.isFinite) || maxLat <= minLat || maxLon <= minLon) {
+        showStatus('editStatus', 'err', 'ค่าพิกัดขอบภาพไม่ถูกต้องครับ');
+        return;
+      }
+
+      const btn = document.getElementById('editSubmitBtn');
+      btn.disabled = true;
+      showStatus('editStatus', 'info', 'กำลังบันทึกการแก้ไข...');
+
+      try {
+        const updatePayload = {
+          title: newTitle,
+          capture_date: captureDate,
+          sensor,
+          drive_url: driveUrl,
+          notes,
+          min_lat: minLat,
+          max_lat: maxLat,
+          min_lon: minLon,
+          max_lon: maxLon
+        };
+
+        const { data: updated, error: upErr } = await sb
+          .from('satellite_images')
+          .update(updatePayload)
+          .eq('id', id)
+          .select()
+          .maybeSingle();
+
+        if (upErr) throw upErr;
+        if (!updated) {
+          throw new Error('ไม่มีสิทธิ์แก้ไขข้อมูล กรุณารันคำสั่ง SQL เปิดสิทธิ์ UPDATE ใน Supabase ก่อนครับ');
+        }
+
+        // อัปเดตแถวนี้ในหน่วยความจำ
+        archiveRecords = archiveRecords.map(r => (r.id === id ? updated : r));
+
+        // ถ้าติ๊กเปลี่ยนชื่อพื้นที่ทุกวันพร้อมกัน
+        if (renameAll && newTitle !== oldAreaName) {
+          const siblingIds = archiveRecords
+            .filter(r => r.id !== id && getAreaKey(r) === oldAreaName)
+            .map(r => r.id);
+          if (siblingIds.length > 0) {
+            const { error: bulkErr } = await sb
+              .from('satellite_images')
+              .update({ title: newTitle })
+              .in('id', siblingIds);
+            if (bulkErr) throw bulkErr;
+            archiveRecords = archiveRecords.map(r =>
+              siblingIds.includes(r.id) ? { ...r, title: newTitle } : r
+            );
+          }
+        }
+
+        // ซิงก์สถานะ Overlay บนแผนที่
+        const wasVisible = !!activeAreaOverlays[oldAreaName];
+        if (newTitle !== oldAreaName) {
+          hideAreaOverlay(oldAreaName);
+        }
+        selectedDateByArea[newTitle] = updated.id;
+        if (wasVisible || activeAreaOverlays[newTitle]) {
+          showAreaOverlay(newTitle, updated);
+        }
+
+        refreshAreaDatalist();
+        renderList();
+
+        showStatus('editStatus', 'ok', '✅ บันทึกการแก้ไขเรียบร้อย!');
+        setTimeout(() => closeModal('editModal'), 500);
+      } catch (err) {
+        showStatus('editStatus', 'err', 'แก้ไขไม่สำเร็จ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function showStatus(id, type, msg) {
@@ -1399,6 +1609,7 @@
               ${driveHref
                 ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📥 16-bit (Drive)</a>`
                 : `<a href="${rec.image_url}" target="_blank" download>⬇️ โหลด</a>`}
+              ${currentUser ? `<button class="edit-btn" onclick="openEditModal('${rec.id}', '${safeArea}')">✏️ แก้ไข</button>` : ''}
               ${currentUser ? `<button class="add-date-btn" onclick="openAddDateForArea('${safeArea}')">➕ เพิ่มวัน</button>` : ''}
               ${currentUser ? `<button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeArea}')">🗑️ ลบวันนี้</button>` : ''}
             </div>
@@ -1457,8 +1668,20 @@
       if (!file) return;
       preparedBlob = null;
       document.getElementById('previewWrap').style.display = 'none';
-      if (!document.getElementById('imgTitle').value) {
-        document.getElementById('imgTitle').value = file.name.replace(/\.[^.]+$/, '');
+
+      // ดึงวันที่และชื่อพื้นที่อัตโนมัติถ้าตั้งชื่อแบบ YYYYMMDD_ชื่อพื้นที่.tif
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      const datePrefix = baseName.match(/^(\d{4})[-_]?(\d{2})[-_]?(\d{2})[\s_-]+(.+)$/);
+      if (datePrefix) {
+        const [, y, m, d, cleanTitle] = datePrefix;
+        if (!document.getElementById('imgTitle').value) {
+          document.getElementById('imgTitle').value = cleanTitle.trim();
+        }
+        if (!document.getElementById('imgDate').value && Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31) {
+          document.getElementById('imgDate').value = `${y}-${m}-${d}`;
+        }
+      } else if (!document.getElementById('imgTitle').value) {
+        document.getElementById('imgTitle').value = baseName;
       }
 
       const lower = file.name.toLowerCase();
