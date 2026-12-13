@@ -221,6 +221,17 @@
       font-weight: 500;
       margin-right: 4px;
     }
+    .drive-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-weight: 600;
+      margin-right: 4px;
+    }
 
     /* แถบเลือกวันที่ในแต่ละพื้นที่ */
     .date-chips-wrap {
@@ -280,8 +291,16 @@
       cursor: pointer;
     }
     .img-actions button:hover, .img-actions a:hover { background: #e2e8f0; }
-    .img-actions .add-date-btn { color: #047857; border-color: #a7f3d0; background: #ecfdf5; }
-    .img-actions .add-date-btn:hover { background: #d1fae5; }
+    .img-actions .drive-btn {
+      color: #065f46;
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+      font-weight: 600;
+      flex: 1.4;
+    }
+    .img-actions .drive-btn:hover { background: #d1fae5; }
+    .img-actions .add-date-btn { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+    .img-actions .add-date-btn:hover { background: #dbeafe; }
     .img-actions .del-btn { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
     .img-actions .del-btn:hover { background: #fee2e2; }
 
@@ -613,7 +632,7 @@
       <div class="status-box" id="uploadStatus"></div>
       <form id="uploadForm" onsubmit="submitUpload(event)">
         <div class="form-group">
-          <label>เลือกไฟล์ภาพ (รองรับ GeoTIFF <code>.tif</code> อ่านพิกัดอัตโนมัติ หรือ <code>.png/.jpg</code>)</label>
+          <label>เลือกไฟล์ภาพ (รองรับ GeoTIFF <code>.tif</code> ทั้ง 16-bit และ 8-bit แปลงพรีวิว WebP อัตโนมัติ หรือ <code>.png/.jpg</code>)</label>
           <input class="form-control" id="fileInput" type="file" accept=".tif,.tiff,.png,.jpg,.jpeg,.webp" required onchange="handleFileSelect(this.files[0])" />
         </div>
 
@@ -692,6 +711,11 @@
         </div>
 
         <div class="form-group">
+          <label>🔗 ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive) <small style="color:#64748b;">(ไม่บังคับ — สำหรับให้โหลดไปเปิดใน QGIS)</small></label>
+          <input class="form-control" id="imgDriveUrl" type="url" placeholder="https://drive.google.com/file/d/..." />
+        </div>
+
+        <div class="form-group">
           <label>หมายเหตุเพิ่มเติม</label>
           <input class="form-control" id="imgNotes" type="text" placeholder="เช่น ภาพสีจริง TCI / ผลเปรียบเทียบ NDVI" />
         </div>
@@ -713,7 +737,7 @@
     const SUPABASE_KEY = "sb_publishable_2-KvZwcPChmDc75Y30Skvw_0MBDoeAZ";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ไฟล์เส้นเขตแดนของพี่เอง (วางไว้ในโฟลเดอร์เดียวกับ archive.html)
+    // ไฟล์เส้นเขตแดนประเทศไทย (วางไว้ในโฟลเดอร์เดียวกับ archive.html)
     const BORDER_GEOJSON_URL = "./thailand_border.geojson";
 
     proj4.defs("EPSG:32647", "+proj=utm +zone=47 +datum=WGS84 +units=m +no_defs");
@@ -1221,17 +1245,25 @@
       if (groups.length > 0) zoomAllOverlays();
     }
 
+    function safeHref(url) {
+      const s = (url || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return '';
+    }
+
     function showAreaOverlay(areaName, rec) {
       hideAreaOverlay(areaName);
       const bounds = [[rec.min_lat, rec.min_lon], [rec.max_lat, rec.max_lon]];
       const cLat = (rec.min_lat + rec.max_lat) / 2;
       const cLon = (rec.min_lon + rec.max_lon) / 2;
+      const driveHref = safeHref(rec.drive_url);
       const layer = L.imageOverlay(rec.image_url, bounds, { opacity: IMAGE_OPACITY, interactive: true }).addTo(map);
       layer.bindPopup(
         `<strong>${escapeHtml(rec.title)}</strong><br/>` +
         `📅 วันที่: ${rec.capture_date || '-'}<br/>` +
         `📍 ${fmtDMSPair(cLat, cLon)}<br/>` +
-        `🛰️ ${escapeHtml(rec.sensor || '-')}`
+        `🛰️ ${escapeHtml(rec.sensor || '-')}` +
+        (driveHref ? `<br/><a href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#059669;font-weight:600;text-decoration:none;">📥 โหลดต้นฉบับ 16-bit (Google Drive)</a>` : '')
       );
       activeAreaOverlays[areaName] = { recordId: rec.id, layer };
       updateVisibleCount();
@@ -1330,6 +1362,7 @@
         const rec = g.selected;
         const isOn = !!activeAreaOverlays[g.areaName];
         const safeArea = escapeJs(g.areaName);
+        const driveHref = safeHref(rec.drive_url);
         const chipsHtml = g.items.map(item => `
           <button class="date-chip ${item.id === rec.id ? 'selected' : ''}"
             onclick="selectAreaDate('${safeArea}', '${item.id}')">
@@ -1349,6 +1382,7 @@
                 </div>
                 <div class="img-info">
                   <span class="sensor-tag">${escapeHtml(rec.sensor || 'Sentinel-2')}</span>
+                  ${driveHref ? `<span class="drive-tag">16-bit Drive</span>` : ''}
                   <span>${rec.capture_date || 'ไม่ระบุวันที่'}</span>
                   ${rec.notes ? `<div style="margin-top:2px;">${escapeHtml(rec.notes)}</div>` : ''}
                 </div>
@@ -1362,7 +1396,9 @@
 
             <div class="img-actions">
               <button onclick="zoomToArea('${safeArea}')">🎯 ซูมดู</button>
-              <a href="${rec.image_url}" target="_blank" download>⬇️ โหลด</a>
+              ${driveHref
+                ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📥 16-bit (Drive)</a>`
+                : `<a href="${rec.image_url}" target="_blank" download>⬇️ โหลด</a>`}
               ${currentUser ? `<button class="add-date-btn" onclick="openAddDateForArea('${safeArea}')">➕ เพิ่มวัน</button>` : ''}
               ${currentUser ? `<button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeArea}')">🗑️ ลบวันนี้</button>` : ''}
             </div>
@@ -1397,7 +1433,26 @@
       renderList();
     }
 
-    // ====== 7. อ่านไฟล์ GeoTIFF (.tif) และไฟล์ภาพทั่วไป ======
+    // ====== 7. อ่านไฟล์ GeoTIFF (.tif 16-bit / 8-bit) และแปลงพรีวิว WebP อัตโนมัติ ======
+    function computePercentileRange(arrays, ignoreZero = true) {
+      const sample = [];
+      for (const arr of arrays) {
+        const step = Math.max(1, Math.floor(arr.length / 18000));
+        for (let i = 0; i < arr.length; i += step) {
+          const v = arr[i];
+          if (!Number.isFinite(v)) continue;
+          if (ignoreZero && v === 0) continue;
+          if (v === -32768 || v === 65535) continue;
+          sample.push(v);
+        }
+      }
+      if (!sample.length) return [0, 3000];
+      sample.sort((a, b) => a - b);
+      const lo = sample[Math.floor(sample.length * 0.02)];
+      const hi = sample[Math.min(sample.length - 1, Math.floor(sample.length * 0.98))];
+      return hi > lo ? [lo, hi] : [lo, lo + 1];
+    }
+
     async function handleFileSelect(file) {
       if (!file) return;
       preparedBlob = null;
@@ -1408,7 +1463,7 @@
 
       const lower = file.name.toLowerCase();
       if (lower.endsWith('.tif') || lower.endsWith('.tiff')) {
-        showStatus('uploadStatus', 'info', 'กำลังอ่านพิกัดและแปลงภาพ GeoTIFF อัตโนมัติ...');
+        showStatus('uploadStatus', 'info', 'กำลังอ่านพิกัดและแปลงภาพ GeoTIFF เป็นพรีวิว WebP อัตโนมัติ...');
         try {
           const tiff = await GeoTIFF.fromBlob(file);
           const image = await tiff.getImage();
@@ -1444,7 +1499,8 @@
           if (origW > 0 && origH > 0) uploadedImageAspect = origW / origH;
           syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'อ่านจาก GeoTIFF อัตโนมัติ');
 
-          const scale = Math.min(1, 1800 / Math.max(origW, origH));
+          // คงความคมชัดสูงสุดถึง 2,400 px เพื่อดูรายละเอียดบนแผนที่ได้ชัด
+          const scale = Math.min(1, 2400 / Math.max(origW, origH));
           const w = Math.max(1, Math.round(origW * scale));
           const h = Math.max(1, Math.round(origH * scale));
           const rasters = await image.readRasters({ width: w, height: h, resampleMethod: 'bilinear' });
@@ -1455,24 +1511,32 @@
           const imgData = ctx.createImageData(w, h);
           const nBands = rasters.length;
           const isByte = rasters[0] instanceof Uint8Array || rasters[0] instanceof Uint8ClampedArray;
+          const isUint16Rgb = !isByte && nBands >= 3 && (rasters[0] instanceof Uint16Array);
 
-          const stats = [];
+          let stats = [];
           if (!isByte) {
-            for (let b = 0; b < Math.min(3, nBands); b++) {
-              const arr = rasters[b];
-              let mn = Infinity, mx = -Infinity;
-              for (let i = 0; i < arr.length; i += 4) {
-                const v = arr[i];
-                if (Number.isFinite(v) && v !== 0) { if (v < mn) mn = v; if (v > mx) mx = v; }
+            if (isUint16Rgb) {
+              // 16-bit RGB (Sentinel-2): ใช้ช่วง 2%–98% ร่วมกันทั้ง 3 แบนด์ เพื่อกันสีเพี้ยน
+              const shared = computePercentileRange([rasters[0], rasters[1], rasters[2]], true);
+              stats = [shared, shared, shared];
+            } else {
+              // 16-bit ดัชนี / SAR: คำนวณ 2%–98% แยกแต่ละแบนด์
+              for (let b = 0; b < Math.min(3, nBands); b++) {
+                stats.push(computePercentileRange([rasters[b]], false));
               }
-              stats.push([mn === Infinity ? 0 : mn, mx === -Infinity ? 1 : mx]);
             }
           }
+
           const toByte = (v, b) => {
             if (!Number.isFinite(v)) return 0;
             if (isByte) return v;
             const [mn, mx] = stats[b];
-            return mx > mn ? Math.max(0, Math.min(255, Math.round(((v - mn) / (mx - mn)) * 255))) : 0;
+            if (mx <= mn) return 0;
+            let norm = (v - mn) / (mx - mn);
+            if (norm < 0) norm = 0;
+            if (norm > 1) norm = 1;
+            if (isUint16Rgb) norm = Math.pow(norm, 1 / 1.15); // ดึงเงาให้สว่างกำลังดี
+            return Math.round(norm * 255);
           };
 
           for (let i = 0; i < w * h; i++) {
@@ -1487,10 +1551,18 @@
           }
           ctx.putImageData(imgData, 0, 0);
 
-          preparedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          // แปลงเป็น WebP คุณภาพ 88% (ลดขนาดไฟล์ได้กว่า 95% แต่ภาพยังคมชัดมาก)
+          preparedBlob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
+          if (!preparedBlob || preparedBlob.type !== 'image/webp') {
+            preparedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          }
+
+          const kb = Math.max(1, Math.round(preparedBlob.size / 1024));
+          const bitLabel = isByte ? '8-bit' : '16-bit';
+          const fmtLabel = preparedBlob.type === 'image/webp' ? 'WebP' : 'PNG';
           document.getElementById('previewImg').src = URL.createObjectURL(preparedBlob);
           document.getElementById('previewWrap').style.display = 'block';
-          showStatus('uploadStatus', 'ok', `✅ อ่านพิกัด GeoTIFF สำเร็จ! (${w}×${h} px) พร้อมบันทึกขึ้นแผนที่`);
+          showStatus('uploadStatus', 'ok', `✅ อ่าน GeoTIFF ${bitLabel} สำเร็จ! (${w}×${h} px • พรีวิว ${fmtLabel} ${kb} KB) พร้อมบันทึกขึ้นแผนที่`);
         } catch (err) {
           showStatus('uploadStatus', 'err', 'อ่าน GeoTIFF ไม่สำเร็จ: ' + err.message);
         }
@@ -1539,19 +1611,24 @@
       showStatus('uploadStatus', 'info', 'กำลังอัปโหลดภาพขึ้น Supabase...');
 
       try {
-        const ext = preparedBlob.type === 'image/jpeg' ? 'jpg' : 'png';
+        const ext = preparedBlob.type === 'image/webp' ? 'webp'
+          : preparedBlob.type === 'image/jpeg' ? 'jpg'
+          : 'png';
         const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const { error: upErr } = await sb.storage
           .from('sat-images')
-          .upload(fileName, preparedBlob, { contentType: preparedBlob.type || 'image/png' });
+          .upload(fileName, preparedBlob, { contentType: preparedBlob.type || 'image/webp' });
         if (upErr) throw upErr;
 
         const { data: pubData } = sb.storage.from('sat-images').getPublicUrl(fileName);
+        const driveUrl = document.getElementById('imgDriveUrl').value.trim() || null;
+
         const newRow = {
           title: document.getElementById('imgTitle').value.trim(),
           capture_date: document.getElementById('imgDate').value || null,
           sensor: document.getElementById('imgSensor').value,
           notes: document.getElementById('imgNotes').value.trim(),
+          drive_url: driveUrl,
           min_lat: minLat,
           max_lat: maxLat,
           min_lon: minLon,
