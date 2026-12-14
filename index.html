@@ -15,6 +15,8 @@
       --navy-700: #193a66;
       --blue-600: #1d4ed8;
       --teal-700: #0f5c63;
+      --fire-700: #b91c1c;
+      --fire-800: #991b1b;
       --gold-500: #c8a232;
       --gold-400: #dfc05a;
       --gold-100: #fbf6e4;
@@ -56,13 +58,11 @@
       font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
     }
 
-    /* Top Gold Accent Bar */
     .top-accent {
       height: 4px;
       background: linear-gradient(90deg, var(--navy-900) 0%, var(--gold-500) 50%, var(--navy-900) 100%);
     }
 
-    /* Navigation Header */
     .navbar {
       background: var(--white);
       border-bottom: 1px solid var(--slate-200);
@@ -128,21 +128,22 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .nav-link {
       text-decoration: none;
       color: var(--slate-600);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 500;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 6px;
       transition: all 0.18s ease;
       cursor: pointer;
       background: none;
       border: none;
       font-family: 'IBM Plex Sans Thai', sans-serif;
+      white-space: nowrap;
     }
 
     .nav-link:hover {
@@ -159,8 +160,8 @@
     .nav-link.active::after {
       content: '';
       position: absolute;
-      left: 14px;
-      right: 14px;
+      left: 12px;
+      right: 12px;
       bottom: 2px;
       height: 2.5px;
       background: var(--gold-500);
@@ -188,7 +189,6 @@
       color: var(--white);
     }
 
-    /* Official Hero Banner */
     .hero {
       position: relative;
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 48%, var(--navy-700) 100%);
@@ -197,7 +197,6 @@
       border-bottom: 3px solid var(--gold-500);
     }
 
-    /* Subtle Geographic Coordinate Grid */
     .hero::before {
       content: '';
       position: absolute;
@@ -209,7 +208,6 @@
       pointer-events: none;
     }
 
-    /* Subtle Orbital Arc Decoration */
     .hero-orbit {
       position: absolute;
       right: -80px;
@@ -225,7 +223,7 @@
       z-index: 2;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 58px 24px 46px;
+      padding: 54px 24px 44px;
       text-align: center;
     }
 
@@ -277,13 +275,12 @@
 
     .hero-desc {
       max-width: 720px;
-      margin: 0 auto 32px;
+      margin: 0 auto 30px;
       font-size: 16.5px;
       color: rgba(226, 232, 240, 0.88);
       font-weight: 400;
     }
 
-    /* Official Metadata Specs Bar */
     .hero-specs {
       display: inline-grid;
       grid-template-columns: repeat(3, minmax(180px, 1fr));
@@ -319,13 +316,12 @@
       color: var(--white);
     }
 
-    /* Main Content */
     .main {
       flex: 1;
-      max-width: 1120px;
+      max-width: 1180px;
       width: 100%;
       margin: 0 auto;
-      padding: 48px 24px 64px;
+      padding: 46px 24px 64px;
     }
 
     .section-header {
@@ -358,13 +354,12 @@
       border-radius: 2px;
     }
 
-    /* Two Centered Application Cards */
+    /* Three Balanced Application Cards */
     .apps-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 460px));
-      justify-content: center;
-      gap: 28px;
-      margin-bottom: 52px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 50px;
     }
 
     .app-card {
@@ -386,10 +381,10 @@
 
     .card-banner {
       position: relative;
-      padding: 26px 26px 22px;
+      padding: 24px 22px 20px;
       color: var(--white);
       overflow: hidden;
-      min-height: 158px;
+      min-height: 156px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -397,6 +392,10 @@
 
     .card-banner.analytics {
       background: linear-gradient(135deg, #0b1f3a 0%, #163e72 62%, #1d5799 100%);
+    }
+
+    .card-banner.fire {
+      background: linear-gradient(135deg, #450a0a 0%, #991b1b 58%, #c2410c 100%);
     }
 
     .card-banner.archive {
@@ -420,12 +419,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .card-icon-box {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -439,10 +438,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-family: 'IBM Plex Sans Thai', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -464,7 +463,7 @@
     }
 
     .card-banner h3 {
-      font-size: 20px;
+      font-size: 18.5px;
       font-weight: 700;
       line-height: 1.35;
       margin-bottom: 4px;
@@ -472,22 +471,22 @@
     }
 
     .card-banner-en {
-      font-size: 12.5px;
+      font-size: 12px;
       color: rgba(226, 232, 240, 0.85);
       letter-spacing: 0.02em;
     }
 
     .card-body {
-      padding: 22px 26px 26px;
+      padding: 20px 22px 22px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
     }
 
     .card-desc {
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--slate-600);
       line-height: 1.65;
     }
@@ -495,18 +494,18 @@
     .card-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 14px;
+      gap: 6px;
+      margin-top: 12px;
     }
 
     .tag {
       font-family: 'IBM Plex Sans Thai', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--navy-800);
       background: var(--slate-100);
       border: 1px solid var(--slate-200);
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 5px;
     }
 
@@ -516,9 +515,9 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 12px 18px;
+      padding: 11px 16px;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
       text-decoration: none;
       color: var(--white);
@@ -532,6 +531,16 @@
       border-color: var(--navy-700);
     }
 
+    .btn-primary.fire {
+      background: var(--fire-700);
+      border-color: var(--fire-700);
+    }
+
+    .btn-primary.fire:hover {
+      background: var(--fire-800);
+      border-color: var(--fire-800);
+    }
+
     .btn-primary.teal {
       background: var(--teal-700);
       border-color: var(--teal-700);
@@ -542,15 +551,12 @@
       border-color: #0c4b51;
     }
 
-    /* Staff & Documentation Panel */
     .staff-panel {
-      max-width: 948px;
-      margin: 0 auto;
       background: var(--white);
       border: 1px solid var(--slate-200);
       border-top: 3px solid var(--navy-800);
       border-radius: 12px;
-      padding: 28px 30px;
+      padding: 26px 28px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -560,7 +566,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--slate-200);
     }
@@ -642,7 +648,6 @@
       display: block;
     }
 
-    /* Official Footer */
     .footer {
       background: var(--navy-950);
       color: rgba(226, 232, 240, 0.78);
@@ -686,7 +691,6 @@
       font-weight: 500;
     }
 
-    /* Methodology Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -786,8 +790,7 @@
       font-weight: 600;
     }
 
-    /* Responsive */
-    @media (max-width: 860px) {
+    @media (max-width: 980px) {
       .nav-links {
         display: none;
       }
@@ -810,7 +813,6 @@
 
   <div class="top-accent"></div>
 
-  <!-- Official Navigation Bar -->
   <header class="navbar">
     <div class="nav-container">
       <a href="#top" class="nav-brand">
@@ -832,6 +834,7 @@
       <nav class="nav-links" aria-label="เมนูหลัก">
         <a href="#top" class="nav-link active">หน้าหลัก</a>
         <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener noreferrer" class="nav-link">แผนที่วิเคราะห์</a>
+        <a href="https://sentinel-viewer.onrender.com/fire" target="_blank" rel="noopener noreferrer" class="nav-link">ตรวจสอบไฟป่า</a>
         <a href="archive.html" class="nav-link">คลังภาพดาวเทียม</a>
         <button type="button" class="nav-link" id="openMethodNav">ระเบียบวิธีวิเคราะห์</button>
       </nav>
@@ -846,7 +849,6 @@
     </div>
   </header>
 
-  <!-- Authoritative Hero Section -->
   <section class="hero">
     <svg class="hero-orbit" viewBox="0 0 400 400" fill="none" aria-hidden="true">
       <circle cx="200" cy="200" r="180" stroke="#dfc05a" stroke-width="1" stroke-dasharray="6 6" />
@@ -877,8 +879,8 @@
       </div>
 
       <p class="hero-desc">
-        ศูนย์บริการวิเคราะห์ข้อมูลภาพถ่ายดาวเทียมและคลังข้อมูลภูมิสารสนเทศแบบออนไลน์
-        เพื่อสนับสนุนการติดตามการเปลี่ยนแปลงพื้นที่ การตรวจสอบพิกัด และการจัดทำรายงานเชิงพื้นที่อย่างแม่นยำ
+        ศูนย์บริการวิเคราะห์ข้อมูลภาพถ่ายดาวเทียม การตรวจสอบไฟป่าและพื้นที่เผาไหม้ และคลังข้อมูลภูมิสารสนเทศแบบออนไลน์
+        เพื่อสนับสนุนการติดตามการเปลี่ยนแปลงพื้นที่และการจัดทำรายงานเชิงพื้นที่อย่างแม่นยำ
       </p>
 
       <div class="hero-specs">
@@ -898,7 +900,6 @@
     </div>
   </section>
 
-  <!-- Main Applications Section -->
   <main class="main">
     <div class="section-header">
       <div class="section-eyebrow">Core Geospatial Applications</div>
@@ -925,7 +926,7 @@
           </div>
           <div class="card-banner-titles">
             <h3>ระบบบริการและวิเคราะห์ภาพถ่ายดาวเทียม</h3>
-            <div class="card-banner-en">Sentinel-1 &amp; Sentinel-2 Web GIS (Google Earth Engine)</div>
+            <div class="card-banner-en">Sentinel-1 &amp; Sentinel-2 Web GIS (GEE)</div>
           </div>
         </div>
 
@@ -933,16 +934,16 @@
           <div>
             <p class="card-desc">
               เรียกดูและประมวลผลภาพถ่ายดาวเทียมย้อนหลังและล่าสุด ตรวจจับการเปลี่ยนแปลงเชิงพื้นที่ (Change Detection)
-              คำนวณดัชนีพืชพรรณ แหล่งน้ำ พื้นที่เผาไหม้ ภาพเรดาร์ทะลุเมฆ และส่งออกไฟล์พร้อมใช้งานในระบบ GIS
+              คำนวณดัชนีพืชพรรณ แหล่งน้ำ สิ่งปลูกสร้าง ภาพเรดาร์ทะลุเมฆ และส่งออก 16-bit GeoTIFF / PNG พร้อมกรอบ PPTX
             </p>
             <div class="card-tags">
               <span class="tag">ตรวจจับการเปลี่ยนแปลง</span>
               <span class="tag">ปรับแต่งสี RGB</span>
-              <span class="tag">ส่งออก GeoTIFF / PNG</span>
+              <span class="tag">16-bit GeoTIFF / PNG</span>
             </div>
           </div>
           <a href="https://sentinel-viewer.onrender.com" target="_blank" rel="noopener noreferrer" class="btn-primary">
-            เข้าสู่ระบบวิเคราะห์ภาพถ่ายดาวเทียม
+            เข้าสู่ระบบวิเคราะห์ภาพดาวเทียม
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
@@ -951,7 +952,50 @@
         </div>
       </article>
 
-      <!-- Card 2: Satellite Imagery Archive -->
+      <!-- Card 2: Dedicated Wildfire & Burn Area System -->
+      <article class="app-card">
+        <div class="card-banner fire">
+          <div class="card-banner-top">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2c.5 4.5-3 6.5-3 10.5a4.5 4.5 0 0 0 9 0c0-3-1.8-5.2-3.5-7 0 2-1 3.2-2.5 3.5C13.5 7 13 4.5 12 2z"></path>
+                <path d="M8.5 14.5c0 2 1.5 3.5 3.5 3.5s3.5-1.5 3.5-3.5"></path>
+              </svg>
+            </div>
+            <span class="status-badge">
+              <span class="status-dot"></span>
+              พร้อมใช้งาน
+            </span>
+          </div>
+          <div class="card-banner-titles">
+            <h3>ระบบตรวจสอบไฟป่าและพื้นที่เผาไหม้</h3>
+            <div class="card-banner-en">Wildfire &amp; Burn Area Monitoring (SWIR / dNBR)</div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              ตรวจสอบยืนยันจุดความร้อน (Hotspot) ด้วยภาพ SWIR มองเห็นหัวไฟและรอยไหม้ชัดเจน
+              เทียบภาพก่อน-หลังวันต่อวัน วัดขนาดพื้นที่เผาไหม้เป็นไร่ และเลือกดูฟุตปริ้นดาวเทียมที่บินผ่านประเทศไทย
+            </p>
+            <div class="card-tags">
+              <span class="tag">ตรวจหัวไฟ SWIR</span>
+              <span class="tag">ฟุตปริ้นผ่านไทย</span>
+              <span class="tag">วัดพื้นที่ไหม้ dNBR (ไร่)</span>
+            </div>
+          </div>
+          <a href="https://sentinel-viewer.onrender.com/fire" target="_blank" rel="noopener noreferrer" class="btn-primary fire">
+            เข้าสู่ระบบตรวจสอบไฟป่า
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Card 3: Satellite Imagery Archive -->
       <article class="app-card">
         <div class="card-banner archive">
           <div class="card-banner-top">
@@ -977,7 +1021,7 @@
           <div>
             <p class="card-desc">
               คลังจัดเก็บและเผยแพร่ภาพถ่ายดาวเทียมรายพื้นที่และรายช่วงเวลา แสดงผลซ้อนทับบนแผนที่ฐานและเส้นเขตแดนอย่างแม่นยำ
-              รองรับการสืบค้นตามชื่อพื้นที่ พิกัด DMS / UTM / MGRS และการสลับดูภาพหลายช่วงเวลา
+              รองรับการสืบค้นตามชื่อพื้นที่ พิกัด DMS / UTM / MGRS และการโหลดซ้ำกรอบเดิม
             </p>
             <div class="card-tags">
               <span class="tag">ซ้อนทับแผนที่ฐาน</span>
@@ -996,7 +1040,6 @@
       </article>
     </div>
 
-    <!-- Staff & Documentation Panel -->
     <section class="staff-panel" aria-label="เครื่องมือสำหรับเจ้าหน้าที่">
       <div class="staff-header">
         <div class="staff-title-group">
@@ -1030,14 +1073,13 @@
           </div>
           <div>
             <span class="staff-btn-title">คู่มือและระเบียบวิธีวิเคราะห์ข้อมูล</span>
-            <span class="staff-btn-sub">สรุปดัชนีเชิงสเปกตรัม (NDVI, MNDWI, dNBR, SAR) และแนวทางใช้งาน</span>
+            <span class="staff-btn-sub">สรุปดัชนีเชิงสเปกตรัม (NDVI, MNDWI, SWIR, dNBR, SAR) และแนวทางใช้งาน</span>
           </div>
         </button>
       </div>
     </section>
   </main>
 
-  <!-- Official Footer -->
   <footer class="footer">
     <div class="footer-inner">
       <div>
@@ -1055,7 +1097,6 @@
     </div>
   </footer>
 
-  <!-- Methodology Modal -->
   <div class="modal-overlay" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1089,21 +1130,21 @@
               <td>ติดตามการขยายตัวของสิ่งปลูกสร้าง ถนน และการปรับหน้าดิน</td>
             </tr>
             <tr>
-              <td><strong>dNBR</strong></td>
-              <td>Sentinel-2 (B8, B12)</td>
-              <td>ประเมินพื้นที่เผาไหม้และระดับความรุนแรงของร่องรอยไฟป่า</td>
+              <td><strong>SWIR / dNBR</strong></td>
+              <td>Sentinel-2 (B12, B8A, B8, B4)</td>
+              <td>ตรวจจับหัวไฟที่กำลังลุกไหม้ ร่องรอยไฟป่า และประเมินพื้นที่เผาไหม้เป็นไร่</td>
             </tr>
             <tr>
               <td><strong>SAR (VV/VH)</strong></td>
               <td>Sentinel-1 (C-Band)</td>
-              <td>ตรวจจับการเปลี่ยนแปลงโครงสร้างและสิ่งปลูกสร้างได้แม้มีเมฆปกคลุม</td>
+              <td>ตรวจจับการเปลี่ยนแปลงโครงสร้างและพื้นที่ได้แม้มีเมฆหรือควันไฟปกคลุม</td>
             </tr>
           </tbody>
         </table>
 
         <h4>2. แนวทางการส่งออกและการนำเข้าคลังภาพ</h4>
         <p>
-          • <strong>การส่งออกเพื่อซ้อนทับบนแผนที่:</strong> แนะนำให้ส่งออกไฟล์เป็น <strong>GeoTIFF (.tif 8-bit)</strong>
+          • <strong>การส่งออกเพื่อซ้อนทับบนแผนที่:</strong> แนะนำให้ส่งออกไฟล์เป็น <strong>GeoTIFF 16-bit (.tif)</strong>
           ระบบจะบันทึกพิกัดอ้างอิงอัตโนมัติ (EPSG:3857) เมื่อนำเข้าสู่ระบบคลังภาพ ระบบจะวางตำแหน่งลงบนแผนที่ฐานให้ตรงทันที<br />
           • <strong>การปิดตัดเมฆก่อนส่งออก:</strong> หากต้องการภาพเต็มเฟรมโดยไม่ให้เกิดช่องว่างสีขาวในโปรแกรม QGIS
           ให้ปิดตัวเลือก <em>ตัดเมฆอัตโนมัติ</em> ก่อนกดดาวน์โหลดไฟล์ GeoTIFF
