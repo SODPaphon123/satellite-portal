@@ -55,6 +55,11 @@
       border-radius: 999px;
       display: none;
     }
+    .staff-badge.admin {
+      color: #fde68a;
+      background: rgba(200, 162, 50, 0.22);
+      border-color: rgba(253, 230, 138, 0.45);
+    }
     .btn {
       font-family: inherit;
       font-size: 13px;
@@ -78,7 +83,7 @@
 
     /* แผงรายการภาพด้านซ้าย */
     .sidebar {
-      width: 365px;
+      width: 375px;
       background: #ffffff;
       border-right: 1px solid #e2e8f0;
       display: flex;
@@ -104,9 +109,22 @@
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       outline: none;
+      background: #ffffff;
     }
     .search-input:focus, .select-input:focus { border-color: #2563eb; }
     .select-input { margin-bottom: 8px; }
+    .owner-filter-wrap {
+      display: none;
+      margin-bottom: 8px;
+    }
+    .owner-filter-wrap.show { display: block; }
+    .owner-filter-wrap .select-input {
+      margin-bottom: 0;
+      border-color: #eab308;
+      background: #fefce8;
+      color: #854d0e;
+      font-weight: 500;
+    }
     .coord-banner {
       display: none;
       align-items: center;
@@ -162,6 +180,19 @@
       flex-direction: column;
       gap: 10px;
     }
+
+    /* กล่องแจ้งเตือนเมื่อยังไม่ล็อกอิน */
+    .login-empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .login-empty-box .lock-icon { font-size: 30px; margin-bottom: 8px; }
 
     /* การ์ดพื้นที่ (รวมหลายวันที่ไว้ในการ์ดเดียว) */
     .area-card {
@@ -232,6 +263,17 @@
       font-weight: 600;
       margin-right: 4px;
     }
+    .owner-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      font-weight: 600;
+      margin-right: 4px;
+    }
 
     /* แถบเลือกวันที่ในแต่ละพื้นที่ */
     .date-chips-wrap {
@@ -278,7 +320,7 @@
     }
     .img-actions button, .img-actions a {
       flex: 1;
-      min-width: 62px;
+      min-width: 66px;
       text-align: center;
       text-decoration: none;
       font-family: inherit;
@@ -291,6 +333,15 @@
       cursor: pointer;
     }
     .img-actions button:hover, .img-actions a:hover { background: #e2e8f0; }
+    .img-actions .followup-btn {
+      flex: 1 1 100%;
+      background: #0b1b32;
+      border-color: #0b1b32;
+      color: #fde68a;
+      font-weight: 600;
+      padding: 6px 8px;
+    }
+    .img-actions .followup-btn:hover { background: #122a4d; color: #ffffff; }
     .img-actions .drive-btn {
       color: #065f46;
       border-color: #6ee7b7;
@@ -312,7 +363,7 @@
     /* แถบเขตแดน (มุมล่างซ้าย) */
     .map-dock {
       position: absolute;
-      left: 380px;
+      left: 390px;
       bottom: 18px;
       z-index: 600;
       display: flex;
@@ -535,8 +586,8 @@
     .adv-bounds summary:hover { color: #1d4ed8; }
 
     @media (max-width: 820px) {
-      .sidebar { width: 290px; }
-      .map-dock { left: 302px; }
+      .sidebar { width: 295px; }
+      .map-dock { left: 308px; }
     }
   </style>
 </head>
@@ -572,6 +623,13 @@
           <button class="coord-clear" onclick="clearCoordFilter()">ล้าง</button>
         </div>
 
+        <!-- ตัวกรองเจ้าหน้าที่ (แสดงเฉพาะบัญชีแอดมิน) -->
+        <div class="owner-filter-wrap" id="ownerFilterWrap">
+          <select class="select-input" id="ownerFilter" onchange="renderList()">
+            <option value="">👑 เจ้าหน้าที่ทั้งหมด (มุมมองแอดมิน)</option>
+          </select>
+        </div>
+
         <select class="select-input" id="sensorFilter" onchange="renderList()">
           <option value="">ทุกประเภทดาวเทียม</option>
           <option value="Sentinel-2">Sentinel-2</option>
@@ -587,7 +645,7 @@
       </div>
 
       <div class="list-count">
-        <span id="countLabel">กำลังโหลดคลังภาพ...</span>
+        <span id="countLabel">กรุณาเข้าสู่ระบบ</span>
         <span id="visibleLabel">แสดง 0 พื้นที่</span>
       </div>
       <div class="image-list" id="imageList"></div>
@@ -752,7 +810,8 @@
       <div class="status-box" id="editStatus"></div>
       <form id="editForm" onsubmit="submitEdit(event)">
         <input type="hidden" id="editRecordId" />
-        <input type="hidden" id="editOldAreaName" />
+        <input type="hidden" id="editOldAreaKey" />
+        <input type="hidden" id="editOldAreaTitle" />
 
         <div class="form-group">
           <label>ชื่อพื้นที่ *</label>
@@ -810,9 +869,10 @@
   <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
 
   <script>
-    // ====== 1. เชื่อมต่อ Supabase ======
+    // ====== 1. เชื่อมต่อ Supabase และลิงก์ระบบวิเคราะห์ ======
     const SUPABASE_URL = "https://vwctfosvqovivwcgxvbu.supabase.co";
     const SUPABASE_KEY = "sb_publishable_2-KvZwcPChmDc75Y30Skvw_0MBDoeAZ";
+    const SENTINEL_VIEWER_URL = "https://sentinel-viewer.onrender.com/";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // ไฟล์เส้นเขตแดนประเทศไทย (วางไว้ในโฟลเดอร์เดียวกับ archive.html)
@@ -824,7 +884,6 @@
     // ====== 2. ตั้งค่าแผนที่ Leaflet ======
     const map = L.map('map', { zoomControl: true }).setView([13.7563, 100.5018], 6);
 
-    // ชั้นวางเส้นเขตแดนให้อยู่เหนือภาพดาวเทียมเสมอ
     map.createPane('borderPane');
     map.getPane('borderPane').style.zIndex = 470;
     map.getPane('borderPane').style.pointerEvents = 'none';
@@ -896,12 +955,18 @@
 
     // ====== 3. สถานะระบบ ======
     let currentUser = null;
+    let currentProfile = null;
+    let isAdmin = false;
+    let allProfiles = [];
+    let lastLoadedUserId = null;
+    let openUploadAfterLogin = false;
+
     let archiveRecords = [];
     const activeAreaOverlays = {};  // areaKey -> { recordId, layer }
     const selectedDateByArea = {};  // areaKey -> recordId
     const IMAGE_OPACITY = 1.0;      // แสดงภาพชัดเต็ม 100%
     let preparedBlob = null;
-    let uploadedImageAspect = 2.033; // สัดส่วนกว้าง/ยาวของไฟล์ภาพที่เลือก
+    let uploadedImageAspect = 2.033;
     let boundsLockedByGeotiff = false;
     let coordFilter = null;         // { lat, lon }
     let coordMarker = null;
@@ -984,18 +1049,15 @@
       const s = (text || '').trim();
       if (!s) return null;
 
-      // 1) MGRS
       const mgrsRes = mgrsToLatLon(s);
       if (mgrsRes) return { lat: mgrsRes[0], lon: mgrsRes[1] };
 
-      // 2) UTM (เช่น 47N 674123 1538456)
       const utmZone = s.toUpperCase().match(/^(\d{1,2})\s*([C-X])\s*[,;\s]+\s*(\d{5,7}(?:\.\d+)?)\s*[E]?\s*[,;\s]+\s*(\d{6,8}(?:\.\d+)?)\s*[N]?$/);
       if (utmZone) {
         const [lat, lon] = utmToLatLon(parseInt(utmZone[1], 10), parseFloat(utmZone[3]), parseFloat(utmZone[4]), utmZone[2] >= 'N');
         return { lat, lon };
       }
 
-      // 3) DMS / DDM (เช่น 13°45'27.0"N 104°58'16.0"E หรือ 11 26.945 N, 104 57.301 E)
       if (/[°'"′″NSEW]/i.test(s)) {
         const dmsRegex = /([+-]?\d+(?:\.\d+)?)\s*(?:°|d|\s)\s*(\d+(?:\.\d+)?)?\s*(?:'|′|m|\s)?\s*(\d+(?:\.\d+)?)?\s*(?:"|″|s)?\s*([NSEW])/gi;
         const matches = [];
@@ -1016,7 +1078,6 @@
         }
       }
 
-      // 4) DD (13.912, 100.625) หรือ UTM 47N แบบไม่มีโซน
       const parts = s.split(/[,\s]+/).filter(Boolean).map(Number);
       if (parts.length >= 2 && !parts.some(isNaN)) {
         const [a, b] = parts;
@@ -1184,34 +1245,134 @@
       syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'จากกรอบหน้าจอ');
     }
 
-    // ====== 5. ระบบล็อกอินเจ้าหน้าที่ ======
+    // ====== 5. ระบบล็อกอินเจ้าหน้าที่ (Private + Admin) ======
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
-      setUserUI(session?.user || null);
-      sb.auth.onAuthStateChange((_evt, sess) => setUserUI(sess?.user || null));
-      if (window.location.hash === '#upload') {
+      await applyUserSession(session?.user || null);
+      sb.auth.onAuthStateChange((_evt, sess) => {
+        applyUserSession(sess?.user || null);
+      });
+      if (!session?.user) {
+        openModal('loginModal');
+        showStatus('loginStatus', 'info', 'กรุณาเข้าสู่ระบบเจ้าหน้าที่เพื่อเปิดดูคลังภาพของคุณครับ');
+      } else if (window.location.hash === '#upload') {
         setTimeout(() => openUploadModal(), 300);
       }
     }
 
-    function setUserUI(user) {
+    async function applyUserSession(user) {
       currentUser = user;
       const badge = document.getElementById('staffBadge');
       const authBtn = document.getElementById('authBtn');
-      if (user) {
-        badge.style.display = 'inline-block';
-        badge.textContent = '👤 ' + user.email;
-        authBtn.textContent = 'ออกจากระบบ';
-      } else {
+      const ownerWrap = document.getElementById('ownerFilterWrap');
+
+      if (!user) {
+        currentProfile = null;
+        isAdmin = false;
+        allProfiles = [];
+        lastLoadedUserId = null;
+        archiveRecords = [];
+        clearAllOverlays();
         badge.style.display = 'none';
+        badge.classList.remove('admin');
         authBtn.textContent = 'เข้าสู่ระบบ';
+        ownerWrap.classList.remove('show');
+        document.getElementById('ownerFilter').value = '';
+        renderList();
+        return;
       }
-      renderList();
+
+      if (lastLoadedUserId === user.id && currentProfile) {
+        return;
+      }
+
+      // ดึงสิทธิ์จากตาราง user_profiles
+      const { data: prof } = await sb
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      currentProfile = prof || {
+        user_id: user.id,
+        email: user.email,
+        display_name: (user.email || '').split('@')[0],
+        role: (user.email || '').toLowerCase() === 'wolfpon5700@gmail.com' ? 'admin' : 'staff'
+      };
+      isAdmin = currentProfile.role === 'admin';
+
+      badge.style.display = 'inline-block';
+      badge.classList.toggle('admin', isAdmin);
+      badge.textContent = isAdmin
+        ? `👑 แอดมิน: ${currentProfile.display_name}`
+        : `👤 ${currentProfile.display_name}`;
+      authBtn.textContent = 'ออกจากระบบ';
+
+      if (isAdmin) {
+        const { data: profs } = await sb
+          .from('user_profiles')
+          .select('*')
+          .order('display_name', { ascending: true });
+        allProfiles = profs || [];
+        ownerWrap.classList.add('show');
+      } else {
+        allProfiles = [];
+        ownerWrap.classList.remove('show');
+        document.getElementById('ownerFilter').value = '';
+      }
+
+      lastLoadedUserId = user.id;
+      await loadArchive();
+    }
+
+    function populateOwnerFilter() {
+      if (!isAdmin) return;
+      const sel = document.getElementById('ownerFilter');
+      const prevVal = sel.value;
+      const ownerMap = new Map();
+
+      allProfiles.forEach(p => {
+        ownerMap.set(p.user_id, {
+          name: p.display_name || p.email,
+          email: p.email,
+          role: p.role,
+          count: 0
+        });
+      });
+
+      archiveRecords.forEach(r => {
+        const uid = r.user_id || 'unknown';
+        if (!ownerMap.has(uid)) {
+          ownerMap.set(uid, {
+            name: r.owner_name || r.owner_email || 'ไม่ระบุเจ้าของ',
+            email: r.owner_email || '',
+            role: 'staff',
+            count: 0
+          });
+        }
+        ownerMap.get(uid).count += 1;
+      });
+
+      const opts = [`<option value="">👑 เจ้าหน้าที่ทั้งหมด (${archiveRecords.length} ภาพ)</option>`];
+      for (const [uid, info] of ownerMap.entries()) {
+        const icon = info.role === 'admin' ? '👑' : '👤';
+        const label = `${icon} ${info.name}${info.email && info.email !== info.name ? ` (${info.email})` : ''} — ${info.count} ภาพ`;
+        opts.push(`<option value="${escapeHtml(uid)}">${escapeHtml(label)}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      if ([...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
     }
 
     async function handleAuthClick() {
-      if (currentUser) await sb.auth.signOut();
-      else openModal('loginModal');
+      if (currentUser) {
+        await sb.auth.signOut();
+      } else {
+        openUploadAfterLogin = false;
+        document.getElementById('loginStatus').className = 'status-box';
+        openModal('loginModal');
+      }
     }
 
     async function submitLogin(e) {
@@ -1224,15 +1385,19 @@
         showStatus('loginStatus', 'err', 'เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
         return;
       }
-      showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ!');
+      showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ! กำลังโหลดคลังภาพ...');
       setTimeout(() => {
         closeModal('loginModal');
-        openModal('uploadModal');
+        if (openUploadAfterLogin) {
+          openUploadAfterLogin = false;
+          openUploadModal();
+        }
       }, 450);
     }
 
     function openUploadModal(prefillArea = null) {
       if (!currentUser) {
+        openUploadAfterLogin = true;
         openModal('loginModal');
         showStatus('loginStatus', 'info', 'กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อนอัปโหลดภาพครับ');
         return;
@@ -1266,7 +1431,7 @@
       openModal('uploadModal');
     }
 
-    function openEditModal(recordId, areaName) {
+    function openEditModal(recordId, areaKey) {
       if (!currentUser) {
         openModal('loginModal');
         return;
@@ -1276,7 +1441,8 @@
 
       document.getElementById('editStatus').className = 'status-box';
       document.getElementById('editRecordId').value = rec.id;
-      document.getElementById('editOldAreaName').value = areaName;
+      document.getElementById('editOldAreaKey').value = areaKey;
+      document.getElementById('editOldAreaTitle').value = (rec.title || '').trim();
       document.getElementById('editTitle').value = rec.title || '';
       document.getElementById('editDate').value = rec.capture_date || '';
       document.getElementById('editSensor').value = rec.sensor || 'Sentinel-2';
@@ -1288,7 +1454,7 @@
       document.getElementById('editMaxLon').value = rec.max_lon ?? '';
       document.getElementById('editBoundsDetails').open = false;
 
-      const sameAreaCount = archiveRecords.filter(r => getAreaKey(r) === areaName).length;
+      const sameAreaCount = archiveRecords.filter(r => getAreaKey(r) === areaKey).length;
       const renameWrap = document.getElementById('editRenameAllWrap');
       if (sameAreaCount > 1) {
         renameWrap.style.display = 'flex';
@@ -1306,7 +1472,8 @@
     async function submitEdit(e) {
       e.preventDefault();
       const id = document.getElementById('editRecordId').value;
-      const oldAreaName = document.getElementById('editOldAreaName').value;
+      const oldAreaKey = document.getElementById('editOldAreaKey').value;
+      const oldAreaTitle = document.getElementById('editOldAreaTitle').value;
       const newTitle = document.getElementById('editTitle').value.trim();
       const captureDate = document.getElementById('editDate').value || null;
       const sensor = document.getElementById('editSensor').value;
@@ -1353,16 +1520,14 @@
 
         if (upErr) throw upErr;
         if (!updated) {
-          throw new Error('ไม่มีสิทธิ์แก้ไขข้อมูล กรุณารันคำสั่ง SQL เปิดสิทธิ์ UPDATE ใน Supabase ก่อนครับ');
+          throw new Error('ไม่มีสิทธิ์แก้ไขข้อมูลรายการนี้');
         }
 
-        // อัปเดตแถวนี้ในหน่วยความจำ
         archiveRecords = archiveRecords.map(r => (r.id === id ? updated : r));
 
-        // ถ้าติ๊กเปลี่ยนชื่อพื้นที่ทุกวันพร้อมกัน
-        if (renameAll && newTitle !== oldAreaName) {
+        if (renameAll && newTitle !== oldAreaTitle) {
           const siblingIds = archiveRecords
-            .filter(r => r.id !== id && getAreaKey(r) === oldAreaName)
+            .filter(r => r.id !== id && getAreaKey(r) === oldAreaKey)
             .map(r => r.id);
           if (siblingIds.length > 0) {
             const { error: bulkErr } = await sb
@@ -1376,17 +1541,18 @@
           }
         }
 
-        // ซิงก์สถานะ Overlay บนแผนที่
-        const wasVisible = !!activeAreaOverlays[oldAreaName];
-        if (newTitle !== oldAreaName) {
-          hideAreaOverlay(oldAreaName);
+        const newAreaKey = getAreaKey(updated);
+        const wasVisible = !!activeAreaOverlays[oldAreaKey];
+        if (newAreaKey !== oldAreaKey) {
+          hideAreaOverlay(oldAreaKey);
         }
-        selectedDateByArea[newTitle] = updated.id;
-        if (wasVisible || activeAreaOverlays[newTitle]) {
-          showAreaOverlay(newTitle, updated);
+        selectedDateByArea[newAreaKey] = updated.id;
+        if (wasVisible || activeAreaOverlays[newAreaKey]) {
+          showAreaOverlay(newAreaKey, updated);
         }
 
         refreshAreaDatalist();
+        populateOwnerFilter();
         renderList();
 
         showStatus('editStatus', 'ok', '✅ บันทึกการแก้ไขเรียบร้อย!');
@@ -1407,8 +1573,20 @@
     }
 
     // ====== 6. จัดกลุ่มพื้นที่ + โหลดคลังภาพจาก Supabase ======
-    function getAreaKey(rec) {
+    function getAreaTitle(rec) {
       return (rec.title || 'ไม่ระบุชื่อ').trim();
+    }
+
+    function getAreaKey(rec) {
+      return `${rec.user_id || 'legacy'}::${getAreaTitle(rec)}`;
+    }
+
+    function getOwnerLabel(rec) {
+      if (rec.owner_name) return rec.owner_name;
+      if (rec.owner_email) return rec.owner_email.split('@')[0];
+      const prof = allProfiles.find(p => p.user_id === rec.user_id);
+      if (prof) return prof.display_name || prof.email;
+      return 'เจ้าหน้าที่';
     }
 
     function buildAreaGroups(records) {
@@ -1419,24 +1597,46 @@
         mapGroups.get(key).push(rec);
       });
       const groups = [];
-      for (const [areaName, items] of mapGroups.entries()) {
+      for (const [areaKey, items] of mapGroups.entries()) {
         items.sort((a, b) => (b.capture_date || '').localeCompare(a.capture_date || '') || (b.created_at || '').localeCompare(a.created_at || ''));
-        if (!selectedDateByArea[areaName] || !items.some(i => i.id === selectedDateByArea[areaName])) {
-          selectedDateByArea[areaName] = items[0].id;
+        if (!selectedDateByArea[areaKey] || !items.some(i => i.id === selectedDateByArea[areaKey])) {
+          selectedDateByArea[areaKey] = items[0].id;
         }
-        const selected = items.find(i => i.id === selectedDateByArea[areaName]) || items[0];
-        groups.push({ areaName, items, selected });
+        const selected = items.find(i => i.id === selectedDateByArea[areaKey]) || items[0];
+        groups.push({
+          areaKey,
+          areaTitle: getAreaTitle(selected),
+          ownerLabel: getOwnerLabel(selected),
+          items,
+          selected
+        });
       }
       return groups;
     }
 
     function refreshAreaDatalist() {
-      const names = [...new Set(archiveRecords.map(r => getAreaKey(r)))];
+      const myRecords = archiveRecords.filter(r => !currentUser || r.user_id === currentUser.id);
+      const names = [...new Set(myRecords.map(r => getAreaTitle(r)))];
       document.getElementById('existingAreaNames').innerHTML = names
         .map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
     }
 
+    function clearAllOverlays() {
+      Object.keys(activeAreaOverlays).forEach(k => {
+        map.removeLayer(activeAreaOverlays[k].layer);
+        delete activeAreaOverlays[k];
+      });
+      updateVisibleCount();
+    }
+
     async function loadArchive() {
+      if (!currentUser) {
+        archiveRecords = [];
+        clearAllOverlays();
+        renderList();
+        return;
+      }
+      document.getElementById('countLabel').textContent = 'กำลังโหลดคลังภาพ...';
       const { data, error } = await sb
         .from('satellite_images')
         .select('*')
@@ -1447,10 +1647,12 @@
         document.getElementById('countLabel').textContent = 'โหลดไม่สำเร็จ: ' + error.message;
         return;
       }
+      clearAllOverlays();
       archiveRecords = data || [];
       refreshAreaDatalist();
+      populateOwnerFilter();
       const groups = buildAreaGroups(archiveRecords);
-      groups.slice(0, 5).forEach(g => showAreaOverlay(g.areaName, g.selected));
+      groups.slice(0, 5).forEach(g => showAreaOverlay(g.areaKey, g.selected));
       renderList();
       if (groups.length > 0) zoomAllOverlays();
     }
@@ -1461,63 +1663,83 @@
       return '';
     }
 
-    function showAreaOverlay(areaName, rec) {
-      hideAreaOverlay(areaName);
+    function buildFollowUpUrl(rec) {
+      const params = new URLSearchParams({
+        bbox: `${Number(rec.min_lon).toFixed(6)},${Number(rec.min_lat).toFixed(6)},${Number(rec.max_lon).toFixed(6)},${Number(rec.max_lat).toFixed(6)}`,
+        name: getAreaTitle(rec),
+        sensor: rec.sensor || 'Sentinel-2'
+      });
+      return `${SENTINEL_VIEWER_URL}?${params.toString()}`;
+    }
+
+    function openFollowUpInViewer(areaKey) {
+      const groups = buildAreaGroups(archiveRecords);
+      const g = groups.find(x => x.areaKey === areaKey);
+      if (!g) return;
+      window.open(buildFollowUpUrl(g.selected), '_blank', 'noopener');
+    }
+
+    function showAreaOverlay(areaKey, rec) {
+      hideAreaOverlay(areaKey);
       const bounds = [[rec.min_lat, rec.min_lon], [rec.max_lat, rec.max_lon]];
       const cLat = (rec.min_lat + rec.max_lat) / 2;
       const cLon = (rec.min_lon + rec.max_lon) / 2;
       const driveHref = safeHref(rec.drive_url);
+      const followUpHref = buildFollowUpUrl(rec);
+      const ownerLine = isAdmin ? `<br/>👤 ผู้ลงข้อมูล: ${escapeHtml(getOwnerLabel(rec))}` : '';
       const layer = L.imageOverlay(rec.image_url, bounds, { opacity: IMAGE_OPACITY, interactive: true }).addTo(map);
       layer.bindPopup(
         `<strong>${escapeHtml(rec.title)}</strong><br/>` +
         `📅 วันที่: ${rec.capture_date || '-'}<br/>` +
         `📍 ${fmtDMSPair(cLat, cLon)}<br/>` +
         `🛰️ ${escapeHtml(rec.sensor || '-')}` +
-        (driveHref ? `<br/><a href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#059669;font-weight:600;text-decoration:none;">📥 โหลดต้นฉบับ 16-bit (Google Drive)</a>` : '')
+        ownerLine +
+        `<br/><a href="${escapeHtml(followUpHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#1d4ed8;font-weight:600;text-decoration:none;">📸 โหลดภาพวันใหม่ (กรอบเดิม)</a>` +
+        (driveHref ? `<br/><a href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;color:#059669;font-weight:600;text-decoration:none;">📥 โหลดต้นฉบับ 16-bit (Google Drive)</a>` : '')
       );
-      activeAreaOverlays[areaName] = { recordId: rec.id, layer };
+      activeAreaOverlays[areaKey] = { recordId: rec.id, layer };
       updateVisibleCount();
     }
 
-    function hideAreaOverlay(areaName) {
-      if (activeAreaOverlays[areaName]) {
-        map.removeLayer(activeAreaOverlays[areaName].layer);
-        delete activeAreaOverlays[areaName];
+    function hideAreaOverlay(areaKey) {
+      if (activeAreaOverlays[areaKey]) {
+        map.removeLayer(activeAreaOverlays[areaKey].layer);
+        delete activeAreaOverlays[areaKey];
         updateVisibleCount();
       }
     }
 
-    function toggleArea(areaName, checked) {
+    function toggleArea(areaKey, checked) {
       const groups = buildAreaGroups(archiveRecords);
-      const g = groups.find(x => x.areaName === areaName);
+      const g = groups.find(x => x.areaKey === areaKey);
       if (!g) return;
-      if (checked) showAreaOverlay(areaName, g.selected);
-      else hideAreaOverlay(areaName);
+      if (checked) showAreaOverlay(areaKey, g.selected);
+      else hideAreaOverlay(areaKey);
       renderList();
     }
 
-    function selectAreaDate(areaName, recordId) {
-      selectedDateByArea[areaName] = recordId;
+    function selectAreaDate(areaKey, recordId) {
+      selectedDateByArea[areaKey] = recordId;
       const rec = archiveRecords.find(r => r.id === recordId);
       if (!rec) return;
-      showAreaOverlay(areaName, rec);
+      showAreaOverlay(areaKey, rec);
       renderList();
     }
 
     function toggleAllAreas(show) {
       getFilteredGroups().forEach(g => {
-        if (show) showAreaOverlay(g.areaName, g.selected);
-        else hideAreaOverlay(g.areaName);
+        if (show) showAreaOverlay(g.areaKey, g.selected);
+        else hideAreaOverlay(g.areaKey);
       });
       renderList();
     }
 
-    function zoomToArea(areaName) {
+    function zoomToArea(areaKey) {
       const groups = buildAreaGroups(archiveRecords);
-      const g = groups.find(x => x.areaName === areaName);
+      const g = groups.find(x => x.areaKey === areaKey);
       if (!g) return;
       const rec = g.selected;
-      showAreaOverlay(areaName, rec);
+      showAreaOverlay(areaKey, rec);
       renderList();
       map.fitBounds([[rec.min_lat, rec.min_lon], [rec.max_lat, rec.max_lon]], { padding: [30, 30] });
     }
@@ -1537,7 +1759,9 @@
     function getFilteredGroups() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const s = document.getElementById('sensorFilter').value;
+      const ownerId = isAdmin ? document.getElementById('ownerFilter').value : '';
       const filteredRecs = archiveRecords.filter(r => {
+        if (ownerId && (r.user_id || 'unknown') !== ownerId) return false;
         if (s && r.sensor !== s) return false;
         if (coordFilter) {
           const { lat, lon } = coordFilter;
@@ -1546,7 +1770,9 @@
         if (!q) return true;
         return (r.title || '').toLowerCase().includes(q)
           || (r.notes || '').toLowerCase().includes(q)
-          || (r.capture_date || '').includes(q);
+          || (r.capture_date || '').includes(q)
+          || (isAdmin && getOwnerLabel(r).toLowerCase().includes(q))
+          || (isAdmin && (r.owner_email || '').toLowerCase().includes(q));
       });
       return buildAreaGroups(filteredRecs);
     }
@@ -1556,11 +1782,26 @@
     }
 
     function renderList() {
+      const box = document.getElementById('imageList');
+      if (!currentUser) {
+        document.getElementById('countLabel').textContent = 'คลังภาพส่วนตัว';
+        updateVisibleCount();
+        box.innerHTML = `
+          <div class="login-empty-box">
+            <div class="lock-icon">🔐</div>
+            <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">คลังภาพแยกตามบัญชีเจ้าหน้าที่</div>
+            <div>กรุณาเข้าสู่ระบบเพื่อดูและจัดการภาพถ่ายดาวเทียมของคุณ</div>
+            <button class="btn btn-primary" style="margin-top:12px;" onclick="handleAuthClick()">เข้าสู่ระบบเจ้าหน้าที่</button>
+          </div>
+        `;
+        return;
+      }
+
       const groups = getFilteredGroups();
       const totalImgs = groups.reduce((acc, g) => acc + g.items.length, 0);
       document.getElementById('countLabel').textContent = `${groups.length} พื้นที่ (${totalImgs} ภาพ)`;
       updateVisibleCount();
-      const box = document.getElementById('imageList');
+
       if (!groups.length) {
         box.innerHTML = coordFilter
           ? `<div style="text-align:center;color:#94a3b8;font-size:13px;padding:30px 10px;">ไม่พบภาพในคลังที่ครอบคลุมพิกัดนี้</div>`
@@ -1570,12 +1811,12 @@
 
       box.innerHTML = groups.map(g => {
         const rec = g.selected;
-        const isOn = !!activeAreaOverlays[g.areaName];
-        const safeArea = escapeJs(g.areaName);
+        const isOn = !!activeAreaOverlays[g.areaKey];
+        const safeKey = escapeJs(g.areaKey);
         const driveHref = safeHref(rec.drive_url);
         const chipsHtml = g.items.map(item => `
           <button class="date-chip ${item.id === rec.id ? 'selected' : ''}"
-            onclick="selectAreaDate('${safeArea}', '${item.id}')">
+            onclick="selectAreaDate('${safeKey}', '${item.id}')">
             📅 ${item.capture_date || 'ไม่ระบุวัน'}
           </button>
         `).join('');
@@ -1583,14 +1824,15 @@
         return `
           <div class="area-card ${isOn ? 'active' : ''}">
             <div class="img-card-top">
-              <img class="img-thumb" src="${rec.image_url}" alt="${escapeHtml(g.areaName)}" />
+              <img class="img-thumb" src="${rec.image_url}" alt="${escapeHtml(g.areaTitle)}" />
               <div class="img-meta">
                 <div class="img-title-row">
-                  <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleArea('${safeArea}', this.checked)" />
-                  <div class="img-title" title="${escapeHtml(g.areaName)}">${escapeHtml(g.areaName)}</div>
+                  <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleArea('${safeKey}', this.checked)" />
+                  <div class="img-title" title="${escapeHtml(g.areaTitle)}">${escapeHtml(g.areaTitle)}</div>
                   <span class="date-count-badge">${g.items.length} วัน</span>
                 </div>
                 <div class="img-info">
+                  ${isAdmin ? `<span class="owner-tag">👤 ${escapeHtml(g.ownerLabel)}</span>` : ''}
                   <span class="sensor-tag">${escapeHtml(rec.sensor || 'Sentinel-2')}</span>
                   ${driveHref ? `<span class="drive-tag">16-bit Drive</span>` : ''}
                   <span>${rec.capture_date || 'ไม่ระบุวันที่'}</span>
@@ -1605,25 +1847,26 @@
             </div>
 
             <div class="img-actions">
-              <button onclick="zoomToArea('${safeArea}')">🎯 ซูมดู</button>
+              <button class="followup-btn" onclick="openFollowUpInViewer('${safeKey}')">📸 โหลดภาพวันใหม่ (กรอบเดิมเป๊ะ)</button>
+              <button onclick="zoomToArea('${safeKey}')">🎯 ซูมดู</button>
               ${driveHref
                 ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📥 16-bit (Drive)</a>`
                 : `<a href="${rec.image_url}" target="_blank" download>⬇️ โหลด</a>`}
-              ${currentUser ? `<button class="edit-btn" onclick="openEditModal('${rec.id}', '${safeArea}')">✏️ แก้ไข</button>` : ''}
-              ${currentUser ? `<button class="add-date-btn" onclick="openAddDateForArea('${safeArea}')">➕ เพิ่มวัน</button>` : ''}
-              ${currentUser ? `<button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeArea}')">🗑️ ลบวันนี้</button>` : ''}
+              <button class="edit-btn" onclick="openEditModal('${rec.id}', '${safeKey}')">✏️ แก้ไข</button>
+              <button class="add-date-btn" onclick="openAddDateForArea('${safeKey}')">➕ เพิ่มวัน</button>
+              <button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeKey}')">🗑️ ลบวันนี้</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openAddDateForArea(areaName) {
-      const rec = archiveRecords.find(r => getAreaKey(r) === areaName);
-      openUploadModal(rec || { title: areaName });
+    function openAddDateForArea(areaKey) {
+      const rec = archiveRecords.find(r => getAreaKey(r) === areaKey);
+      openUploadModal(rec || null);
     }
 
-    async function deleteRecord(id, areaName) {
+    async function deleteRecord(id, areaKey) {
       if (!confirm('ยืนยันลบภาพวันที่นี้ออกจากคลังถาวรหรือไม่?')) return;
       const rec = archiveRecords.find(r => r.id === id);
       if (!rec) return;
@@ -1634,12 +1877,13 @@
       if (error) { alert('ลบไม่สำเร็จ: ' + error.message); return; }
       archiveRecords = archiveRecords.filter(r => r.id !== id);
       refreshAreaDatalist();
-      const remaining = archiveRecords.filter(r => getAreaKey(r) === areaName);
-      if (remaining.length > 0 && activeAreaOverlays[areaName]) {
-        selectedDateByArea[areaName] = remaining[0].id;
-        showAreaOverlay(areaName, remaining[0]);
+      populateOwnerFilter();
+      const remaining = archiveRecords.filter(r => getAreaKey(r) === areaKey);
+      if (remaining.length > 0 && activeAreaOverlays[areaKey]) {
+        selectedDateByArea[areaKey] = remaining[0].id;
+        showAreaOverlay(areaKey, remaining[0]);
       } else {
-        hideAreaOverlay(areaName);
+        hideAreaOverlay(areaKey);
       }
       renderList();
     }
@@ -1669,7 +1913,6 @@
       preparedBlob = null;
       document.getElementById('previewWrap').style.display = 'none';
 
-      // ดึงวันที่และชื่อพื้นที่อัตโนมัติถ้าตั้งชื่อแบบ YYYYMMDD_ชื่อพื้นที่.tif
       const baseName = file.name.replace(/\.[^.]+$/, '');
       const datePrefix = baseName.match(/^(\d{4})[-_]?(\d{2})[-_]?(\d{2})[\s_-]+(.+)$/);
       if (datePrefix) {
@@ -1722,7 +1965,6 @@
           if (origW > 0 && origH > 0) uploadedImageAspect = origW / origH;
           syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'อ่านจาก GeoTIFF อัตโนมัติ');
 
-          // คงความคมชัดสูงสุดถึง 2,400 px เพื่อดูรายละเอียดบนแผนที่ได้ชัด
           const scale = Math.min(1, 2400 / Math.max(origW, origH));
           const w = Math.max(1, Math.round(origW * scale));
           const h = Math.max(1, Math.round(origH * scale));
@@ -1739,11 +1981,9 @@
           let stats = [];
           if (!isByte) {
             if (isUint16Rgb) {
-              // 16-bit RGB (Sentinel-2): ใช้ช่วง 2%–98% ร่วมกันทั้ง 3 แบนด์ เพื่อกันสีเพี้ยน
               const shared = computePercentileRange([rasters[0], rasters[1], rasters[2]], true);
               stats = [shared, shared, shared];
             } else {
-              // 16-bit ดัชนี / SAR: คำนวณ 2%–98% แยกแต่ละแบนด์
               for (let b = 0; b < Math.min(3, nBands); b++) {
                 stats.push(computePercentileRange([rasters[b]], false));
               }
@@ -1758,7 +1998,7 @@
             let norm = (v - mn) / (mx - mn);
             if (norm < 0) norm = 0;
             if (norm > 1) norm = 1;
-            if (isUint16Rgb) norm = Math.pow(norm, 1 / 1.15); // ดึงเงาให้สว่างกำลังดี
+            if (isUint16Rgb) norm = Math.pow(norm, 1 / 1.15);
             return Math.round(norm * 255);
           };
 
@@ -1766,7 +2006,6 @@
             const r = toByte(rasters[0][i], 0);
             const g = nBands >= 3 ? toByte(rasters[1][i], 1) : r;
             const b = nBands >= 3 ? toByte(rasters[2][i], 2) : r;
-            // ไม่เจาะรูพิกเซลสีดำ (เงาเมฆ / แหล่งน้ำเข้ม) ให้ภาพทึบเต็มแผ่นเสมอ
             imgData.data[i * 4] = r;
             imgData.data[i * 4 + 1] = g;
             imgData.data[i * 4 + 2] = b;
@@ -1774,7 +2013,6 @@
           }
           ctx.putImageData(imgData, 0, 0);
 
-          // แปลงเป็น WebP คุณภาพ 88% (ลดขนาดไฟล์ได้กว่า 95% แต่ภาพยังคมชัดมาก)
           preparedBlob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
           if (!preparedBlob || preparedBlob.type !== 'image/webp') {
             preparedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
@@ -1809,6 +2047,10 @@
 
     async function submitUpload(e) {
       e.preventDefault();
+      if (!currentUser) {
+        showStatus('uploadStatus', 'err', 'กรุณาเข้าสู่ระบบก่อนอัปโหลดครับ');
+        return;
+      }
       if (!preparedBlob) {
         showStatus('uploadStatus', 'err', 'กรุณาเลือกไฟล์ภาพก่อนครับ');
         return;
@@ -1847,6 +2089,9 @@
         const driveUrl = document.getElementById('imgDriveUrl').value.trim() || null;
 
         const newRow = {
+          user_id: currentUser.id,
+          owner_email: currentUser.email,
+          owner_name: currentProfile?.display_name || (currentUser.email || '').split('@')[0],
           title: document.getElementById('imgTitle').value.trim(),
           capture_date: document.getElementById('imgDate').value || null,
           sensor: document.getElementById('imgSensor').value,
@@ -1869,11 +2114,12 @@
 
         archiveRecords.unshift(inserted);
         refreshAreaDatalist();
-        const areaName = getAreaKey(inserted);
-        selectedDateByArea[areaName] = inserted.id;
-        showAreaOverlay(areaName, inserted);
+        populateOwnerFilter();
+        const areaKey = getAreaKey(inserted);
+        selectedDateByArea[areaKey] = inserted.id;
+        showAreaOverlay(areaKey, inserted);
         renderList();
-        zoomToArea(areaName);
+        zoomToArea(areaKey);
 
         showStatus('uploadStatus', 'ok', '✅ บันทึกและแสดงภาพบนแผนที่เรียบร้อย!');
         setTimeout(() => closeModal('uploadModal'), 650);
@@ -1892,7 +2138,6 @@
     }
 
     initAuth();
-    loadArchive();
     toggleBorder(true);
   </script>
 </body>
