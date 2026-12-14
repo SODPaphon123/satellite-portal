@@ -76,6 +76,8 @@
     .btn-success:hover { background: #047857; }
     .btn-outline { background: transparent; color: #e2e8f0; border: 1px solid #475569; }
     .btn-outline:hover { background: #334155; }
+    .btn-outline-dark { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-outline-dark:hover { background: #f1f5f9; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
 
     /* พื้นที่หลัก */
@@ -184,7 +186,7 @@
     /* กล่องแจ้งเตือนเมื่อยังไม่ล็อกอิน */
     .login-empty-box {
       text-align: center;
-      padding: 28px 16px;
+      padding: 26px 16px;
       border: 1px dashed #cbd5e1;
       border-radius: 10px;
       background: #f8fafc;
@@ -193,6 +195,42 @@
       line-height: 1.6;
     }
     .login-empty-box .lock-icon { font-size: 30px; margin-bottom: 8px; }
+    .login-empty-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .login-empty-actions .btn { flex: 1; }
+
+    /* แท็บสลับ เข้าสู่ระบบ / สมัครสมาชิก */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
 
     /* การ์ดพื้นที่ (รวมหลายวันที่ไว้ในการ์ดเดียว) */
     .area-card {
@@ -602,7 +640,7 @@
     <div class="topbar-right">
       <span class="staff-badge" id="staffBadge">👤 เจ้าหน้าที่</span>
       <button class="btn btn-success" onclick="openUploadModal()">📤 อัปโหลดภาพ</button>
-      <button class="btn btn-outline" id="authBtn" onclick="handleAuthClick()">เข้าสู่ระบบ</button>
+      <button class="btn btn-outline" id="authBtn" onclick="handleAuthClick()">เข้าสู่ระบบ / สมัคร</button>
     </div>
   </header>
 
@@ -675,24 +713,53 @@
     </div>
   </div>
 
-  <!-- Modal ล็อกอินเจ้าหน้าที่ -->
+  <!-- Modal เข้าสู่ระบบ / สมัครสมาชิก -->
   <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
-    <div class="modal-box" style="max-width:400px;">
+    <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
-        <h3>🔐 เข้าสู่ระบบเจ้าหน้าที่</h3>
+        <h3 id="authModalTitle">🔐 เข้าสู่ระบบเจ้าหน้าที่</h3>
         <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
       </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+        <button type="button" id="tabSignupBtn" class="auth-tab-btn" onclick="switchAuthTab('signup')">สมัครสมาชิกใหม่</button>
+      </div>
+
       <div class="status-box" id="loginStatus"></div>
-      <form onsubmit="submitLogin(event)">
+
+      <!-- ฟอร์มเข้าสู่ระบบ -->
+      <form id="loginForm" onsubmit="submitLogin(event)">
         <div class="form-group">
-          <label>อีเมลเจ้าหน้าที่</label>
+          <label>อีเมล</label>
           <input class="form-control" id="loginEmail" type="email" required placeholder="staff@example.com" />
         </div>
         <div class="form-group">
           <label>รหัสผ่าน</label>
           <input class="form-control" id="loginPass" type="password" required placeholder="••••••••" />
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%;">เข้าสู่ระบบ</button>
+        <button class="btn btn-primary" id="loginSubmitBtn" type="submit" style="width:100%;">เข้าสู่ระบบ</button>
+      </form>
+
+      <!-- ฟอร์มสมัครสมาชิกเอง -->
+      <form id="signupForm" style="display:none;" onsubmit="submitSignup(event)">
+        <div class="form-group">
+          <label>ชื่อที่แสดง / ชื่อเจ้าหน้าที่ *</label>
+          <input class="form-control" id="signupName" type="text" required placeholder="เช่น สมชาย (ฝ่ายแผนที่)" />
+        </div>
+        <div class="form-group">
+          <label>อีเมล *</label>
+          <input class="form-control" id="signupEmail" type="email" required placeholder="yourname@example.com" />
+        </div>
+        <div class="form-group">
+          <label>ตั้งรหัสผ่าน * <small style="color:#64748b;">(อย่างน้อย 6 ตัวอักษร)</small></label>
+          <input class="form-control" id="signupPass" type="password" minlength="6" required placeholder="อย่างน้อย 6 ตัวอักษร" />
+        </div>
+        <div class="form-group">
+          <label>ยืนยันรหัสผ่านอีกครั้ง *</label>
+          <input class="form-control" id="signupPassConfirm" type="password" minlength="6" required placeholder="กรอกรหัสผ่านให้ตรงกัน" />
+        </div>
+        <button class="btn btn-success" id="signupSubmitBtn" type="submit" style="width:100%;">✨ สมัครสมาชิกและเข้าใช้งาน</button>
       </form>
     </div>
   </div>
@@ -1245,7 +1312,25 @@
       syncCenterFromBounds(minLat, maxLat, minLon, maxLon, 'จากกรอบหน้าจอ');
     }
 
-    // ====== 5. ระบบล็อกอินเจ้าหน้าที่ (Private + Admin) ======
+    // ====== 5. ระบบล็อกอิน + สมัครสมาชิกเอง (Private + Admin) ======
+    function switchAuthTab(tab) {
+      const isSignup = tab === 'signup';
+      document.getElementById('tabLoginBtn').classList.toggle('active', !isSignup);
+      document.getElementById('tabSignupBtn').classList.toggle('active', isSignup);
+      document.getElementById('loginForm').style.display = isSignup ? 'none' : 'block';
+      document.getElementById('signupForm').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('authModalTitle').textContent = isSignup
+        ? '✨ สมัครสมาชิกใหม่'
+        : '🔐 เข้าสู่ระบบเจ้าหน้าที่';
+      document.getElementById('loginStatus').className = 'status-box';
+    }
+
+    function openAuthModal(tab = 'login', infoMsg = '') {
+      switchAuthTab(tab);
+      if (infoMsg) showStatus('loginStatus', 'info', infoMsg);
+      openModal('loginModal');
+    }
+
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       await applyUserSession(session?.user || null);
@@ -1253,8 +1338,7 @@
         applyUserSession(sess?.user || null);
       });
       if (!session?.user) {
-        openModal('loginModal');
-        showStatus('loginStatus', 'info', 'กรุณาเข้าสู่ระบบเจ้าหน้าที่เพื่อเปิดดูคลังภาพของคุณครับ');
+        openAuthModal('login', 'กรุณาเข้าสู่ระบบ หรือกด "สมัครสมาชิกใหม่" เพื่อใช้งานคลังภาพของคุณครับ');
       } else if (window.location.hash === '#upload') {
         setTimeout(() => openUploadModal(), 300);
       }
@@ -1275,7 +1359,7 @@
         clearAllOverlays();
         badge.style.display = 'none';
         badge.classList.remove('admin');
-        authBtn.textContent = 'เข้าสู่ระบบ';
+        authBtn.textContent = 'เข้าสู่ระบบ / สมัคร';
         ownerWrap.classList.remove('show');
         document.getElementById('ownerFilter').value = '';
         renderList();
@@ -1286,17 +1370,17 @@
         return;
       }
 
-      // ดึงสิทธิ์จากตาราง user_profiles
       const { data: prof } = await sb
         .from('user_profiles')
         .select('*')
         .eq('user_id', user.id)
         .maybeSingle();
 
+      const fallbackName = user.user_metadata?.display_name || (user.email || '').split('@')[0];
       currentProfile = prof || {
         user_id: user.id,
         email: user.email,
-        display_name: (user.email || '').split('@')[0],
+        display_name: fallbackName,
         role: (user.email || '').toLowerCase() === 'wolfpon5700@gmail.com' ? 'admin' : 'staff'
       };
       isAdmin = currentProfile.role === 'admin';
@@ -1370,36 +1454,104 @@
         await sb.auth.signOut();
       } else {
         openUploadAfterLogin = false;
-        document.getElementById('loginStatus').className = 'status-box';
-        openModal('loginModal');
+        openAuthModal('login');
       }
     }
 
     async function submitLogin(e) {
       e.preventDefault();
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
       showStatus('loginStatus', 'info', 'กำลังตรวจสอบบัญชี...');
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPass').value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showStatus('loginStatus', 'err', 'เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showStatus('loginStatus', 'err', 'เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+          return;
+        }
+        showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ! กำลังโหลดคลังภาพ...');
+        setTimeout(() => {
+          closeModal('loginModal');
+          if (openUploadAfterLogin) {
+            openUploadAfterLogin = false;
+            openUploadModal();
+          }
+        }, 450);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitSignup(e) {
+      e.preventDefault();
+      const displayName = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPass').value;
+      const confirmPass = document.getElementById('signupPassConfirm').value;
+
+      if (!displayName) {
+        showStatus('loginStatus', 'err', 'กรุณากรอกชื่อที่แสดงครับ');
         return;
       }
-      showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ! กำลังโหลดคลังภาพ...');
-      setTimeout(() => {
-        closeModal('loginModal');
-        if (openUploadAfterLogin) {
-          openUploadAfterLogin = false;
-          openUploadModal();
+      if (password.length < 6) {
+        showStatus('loginStatus', 'err', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษรครับ');
+        return;
+      }
+      if (password !== confirmPass) {
+        showStatus('loginStatus', 'err', 'รหัสผ่านทั้ง 2 ช่องไม่ตรงกันครับ');
+        return;
+      }
+
+      const btn = document.getElementById('signupSubmitBtn');
+      btn.disabled = true;
+      showStatus('loginStatus', 'info', 'กำลังสร้างบัญชีใหม่...');
+
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { display_name: displayName }
+          }
+        });
+
+        if (error) {
+          const msg = /already registered/i.test(error.message)
+            ? 'อีเมลนี้เคยสมัครไว้แล้ว กรุณากดแท็บ "เข้าสู่ระบบ" ครับ'
+            : error.message;
+          showStatus('loginStatus', 'err', 'สมัครสมาชิกไม่สำเร็จ: ' + msg);
+          return;
         }
-      }, 450);
+
+        if (data?.session) {
+          showStatus('loginStatus', 'ok', '✅ สมัครสมาชิกสำเร็จ! กำลังเข้าสู่คลังภาพของคุณ...');
+          document.getElementById('signupForm').reset();
+          setTimeout(() => {
+            closeModal('loginModal');
+            if (openUploadAfterLogin) {
+              openUploadAfterLogin = false;
+              openUploadModal();
+            }
+          }, 550);
+        } else {
+          showStatus(
+            'loginStatus',
+            'ok',
+            '✅ สมัครสำเร็จ! กรุณายืนยันลิงก์ในอีเมลของคุณก่อนเข้าสู่ระบบ (หรือแจ้งแอดมินปิด Confirm email ใน Supabase เพื่อให้เข้าใช้งานได้ทันที)'
+          );
+          document.getElementById('signupForm').reset();
+        }
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function openUploadModal(prefillArea = null) {
       if (!currentUser) {
         openUploadAfterLogin = true;
-        openModal('loginModal');
-        showStatus('loginStatus', 'info', 'กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อนอัปโหลดภาพครับ');
+        openAuthModal('login', 'กรุณาเข้าสู่ระบบ หรือสมัครสมาชิกก่อนอัปโหลดภาพครับ');
         return;
       }
       document.getElementById('uploadStatus').className = 'status-box';
@@ -1433,7 +1585,7 @@
 
     function openEditModal(recordId, areaKey) {
       if (!currentUser) {
-        openModal('loginModal');
+        openAuthModal('login');
         return;
       }
       const rec = archiveRecords.find(r => r.id === recordId);
@@ -1789,9 +1941,12 @@
         box.innerHTML = `
           <div class="login-empty-box">
             <div class="lock-icon">🔐</div>
-            <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">คลังภาพแยกตามบัญชีเจ้าหน้าที่</div>
-            <div>กรุณาเข้าสู่ระบบเพื่อดูและจัดการภาพถ่ายดาวเทียมของคุณ</div>
-            <button class="btn btn-primary" style="margin-top:12px;" onclick="handleAuthClick()">เข้าสู่ระบบเจ้าหน้าที่</button>
+            <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">คลังภาพแยกตามบัญชีผู้ใช้งาน</div>
+            <div>เข้าสู่ระบบหรือสมัครสมาชิกใหม่เพื่อดูและจัดการภาพถ่ายดาวเทียมของคุณ</div>
+            <div class="login-empty-actions">
+              <button class="btn btn-primary" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
+              <button class="btn btn-outline-dark" onclick="openAuthModal('signup')">✨ สมัครสมาชิก</button>
+            </div>
           </div>
         `;
         return;
@@ -1847,7 +2002,7 @@
             </div>
 
             <div class="img-actions">
-              <button class="followup-btn" onclick="openFollowUpInViewer('${safeKey}')">📸 โหลดภาพวันใหม่ (กรอบเดิม)</button>
+              <button class="followup-btn" onclick="openFollowUpInViewer('${safeKey}')">📸 โหลดภาพวันใหม่ (กรอบเดิมเป๊ะ)</button>
               <button onclick="zoomToArea('${safeKey}')">🎯 ซูมดู</button>
               ${driveHref
                 ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📥 16-bit (Drive)</a>`
