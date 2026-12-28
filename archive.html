@@ -6,12 +6,27 @@
   <title>ระบบคลังภาพถ่ายดาวเทียมแสดงผลบนแผนที่</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    :root {
+      --navy-950: #071222;
+      --navy-900: #0b1b32;
+      --navy-800: #122a4d;
+      --gold-500: #c8a232;
+      --gold-400: #dfc05a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'IBM Plex Sans Thai', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: #0f172a;
       color: #1e293b;
       height: 100vh;
@@ -20,40 +35,106 @@
       flex-direction: column;
     }
 
+    /* Monochrome SVG Icon Helper */
+    .ico {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+    }
+    .ico-sm { width: 12.5px; height: 12.5px; }
+    .ico-lg { width: 16px; height: 16px; }
+
     /* แถบด้านบน */
     .topbar {
-      height: 54px;
-      background: #1e293b;
+      min-height: 54px;
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
       color: #ffffff;
-      padding: 0 18px;
+      padding: 6px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #334155;
+      gap: 12px;
+      border-bottom: 2.5px solid var(--gold-500);
       z-index: 1000;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
-    .back-link {
-      text-decoration: none;
-      color: #cbd5e1;
-      font-size: 13px;
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .topbar-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+    .topbar-title .ico { color: var(--gold-400); }
+
+    /* แถบสลับหน้า 4 ปุ่ม (เข้าชุดกับ index.html และ fire.html) */
+    .portal-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(7, 18, 34, 0.55);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .portal-nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       padding: 5px 10px;
-      border: 1px solid #475569;
       border-radius: 6px;
-      transition: all 0.2s;
-    }
-    .back-link:hover { background: #334155; color: #fff; }
-    .topbar-title { font-size: 15px; font-weight: 600; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .staff-badge {
       font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .portal-nav-link:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(223, 192, 90, 0.4);
+    }
+    .portal-nav-link.active {
+      background: rgba(200, 162, 50, 0.24);
+      color: #fde68a;
+      border-color: rgba(223, 192, 90, 0.65);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .staff-badge {
+      font-size: 11.5px;
+      font-weight: 600;
       color: #86efac;
       background: rgba(34, 197, 94, 0.16);
       border: 1px solid rgba(134, 239, 172, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
       display: none;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
     .staff-badge.admin {
       color: #fde68a;
@@ -62,30 +143,35 @@
     }
     .btn {
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 7px 14px;
-      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 7px;
       border: none;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary { background: var(--navy-900); color: #fff; }
+    .btn-primary:hover { background: var(--navy-800); }
     .btn-success { background: #059669; color: #fff; }
     .btn-success:hover { background: #047857; }
     .btn-outline { background: transparent; color: #e2e8f0; border: 1px solid #475569; }
-    .btn-outline:hover { background: #334155; }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .btn-outline-dark { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; }
     .btn-outline-dark:hover { background: #f1f5f9; }
-    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* พื้นที่หลัก */
     .main-wrap { flex: 1; display: flex; position: relative; overflow: hidden; }
 
     /* แผงรายการภาพด้านซ้าย */
     .sidebar {
-      width: 375px;
+      width: 365px;
       background: #ffffff;
       border-right: 1px solid #e2e8f0;
       display: flex;
@@ -94,30 +180,31 @@
       flex-shrink: 0;
     }
     .sidebar-head {
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-bottom: 1px solid #e2e8f0;
       background: #f8fafc;
     }
     .search-row {
       display: flex;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .search-input, .select-input {
       width: 100%;
       font-family: inherit;
-      font-size: 12.5px;
-      padding: 8px 10px;
+      font-size: 12px;
+      padding: 7px 9px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 7px;
       outline: none;
       background: #ffffff;
+      color: #0f172a;
     }
-    .search-input:focus, .select-input:focus { border-color: #2563eb; }
-    .select-input { margin-bottom: 8px; }
+    .search-input:focus, .select-input:focus { border-color: var(--navy-800); }
+    .select-input { margin-bottom: 7px; }
     .owner-filter-wrap {
       display: none;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .owner-filter-wrap.show { display: block; }
     .owner-filter-wrap .select-input {
@@ -125,7 +212,7 @@
       border-color: #eab308;
       background: #fefce8;
       color: #854d0e;
-      font-weight: 500;
+      font-weight: 600;
     }
     .coord-banner {
       display: none;
@@ -137,37 +224,44 @@
       color: #1e40af;
       font-size: 11.5px;
       padding: 6px 9px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      border-radius: 7px;
+      margin-bottom: 7px;
     }
     .coord-banner.show { display: flex; }
     .coord-clear {
       background: #fff;
       border: 1px solid #93c5fd;
       color: #1d4ed8;
-      border-radius: 4px;
+      border-radius: 5px;
       padding: 2px 7px;
       font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
-    .quick-row { display: flex; gap: 6px; }
+    .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .quick-btn {
-      flex: 1;
       font-family: inherit;
       font-size: 11.5px;
-      padding: 6px 4px;
+      font-weight: 500;
+      padding: 5.5px 4px;
       border: 1px solid #cbd5e1;
       background: #fff;
       border-radius: 6px;
       cursor: pointer;
       color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
     }
-    .quick-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .quick-btn:hover { background: #f1f5f9; border-color: var(--navy-800); color: var(--navy-900); }
 
     .list-count {
-      padding: 8px 14px;
-      font-size: 12px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: #64748b;
       background: #ffffff;
       border-bottom: 1px solid #f1f5f9;
@@ -177,11 +271,13 @@
     .image-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
+    .image-list::-webkit-scrollbar { width: 5px; }
+    .image-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
     /* กล่องแจ้งเตือนเมื่อยังไม่ล็อกอิน */
     .login-empty-box {
@@ -191,10 +287,20 @@
       border-radius: 10px;
       background: #f8fafc;
       color: #475569;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.6;
     }
-    .login-empty-box .lock-icon { font-size: 30px; margin-bottom: 8px; }
+    .login-empty-box .lock-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
     .login-empty-actions {
       display: flex;
       gap: 8px;
@@ -216,7 +322,7 @@
     .auth-tab-btn {
       font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       padding: 7px 8px;
       border: none;
       border-radius: 6px;
@@ -228,26 +334,25 @@
     .auth-tab-btn.active {
       background: #ffffff;
       color: #0f172a;
-      font-weight: 600;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
     }
 
-    /* การ์ดพื้นที่ (รวมหลายวันที่ไว้ในการ์ดเดียว) */
+    /* การ์ดพื้นที่ (กระชับขึ้น) */
     .area-card {
       border: 1px solid #e2e8f0;
       border-radius: 9px;
-      padding: 11px;
+      padding: 9px 10px;
       background: #ffffff;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     .area-card.active {
-      border-color: #2563eb;
-      box-shadow: 0 2px 12px rgba(37, 99, 235, 0.14);
+      border-color: var(--navy-800);
+      box-shadow: 0 2px 10px rgba(11, 27, 50, 0.12);
     }
-    .img-card-top { display: flex; gap: 10px; align-items: flex-start; }
+    .img-card-top { display: flex; gap: 9px; align-items: flex-start; }
     .img-thumb {
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
       object-fit: cover;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
@@ -259,11 +364,18 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+    }
+    .img-title-row input[type="checkbox"] {
+      accent-color: var(--navy-800);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .img-title {
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
@@ -271,121 +383,144 @@
       flex: 1;
     }
     .date-count-badge {
-      font-size: 10.5px;
+      font-size: 10px;
       padding: 1px 6px;
       border-radius: 999px;
       background: #f1f5f9;
       color: #334155;
-      font-weight: 600;
+      font-weight: 700;
       flex-shrink: 0;
     }
-    .img-info { font-size: 11.5px; color: #64748b; line-height: 1.45; }
+    .img-info { font-size: 11px; color: #64748b; line-height: 1.45; }
     .sensor-tag {
       display: inline-block;
-      font-size: 10.5px;
-      padding: 1px 6px;
+      font-size: 10px;
+      padding: 1px 5px;
       border-radius: 4px;
       background: #e0f2fe;
       color: #0369a1;
-      font-weight: 500;
-      margin-right: 4px;
+      font-weight: 600;
+      margin-right: 3px;
     }
     .drive-tag {
       display: inline-block;
-      font-size: 10px;
-      padding: 1px 6px;
+      font-size: 9.5px;
+      padding: 1px 5px;
       border-radius: 4px;
       background: #ecfdf5;
       color: #047857;
       border: 1px solid #a7f3d0;
       font-weight: 600;
-      margin-right: 4px;
+      margin-right: 3px;
     }
     .owner-tag {
-      display: inline-block;
-      font-size: 10px;
-      padding: 1px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      padding: 1px 5px;
       border-radius: 4px;
       background: #fef9c3;
       color: #854d0e;
       border: 1px solid #fde047;
       font-weight: 600;
-      margin-right: 4px;
+      margin-right: 3px;
     }
 
-    /* แถบเลือกวันที่ในแต่ละพื้นที่ */
+    /* แถบเลือกวันที่ */
     .date-chips-wrap {
-      margin-top: 8px;
-      padding-top: 7px;
+      margin-top: 7px;
+      padding-top: 6px;
       border-top: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .date-chips-label {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #64748b;
-      margin-bottom: 5px;
+      flex-shrink: 0;
     }
     .date-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
     }
     .date-chip {
       font-family: inherit;
-      font-size: 11px;
-      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       transition: all 0.15s;
     }
-    .date-chip:hover { border-color: #60a5fa; color: #1d4ed8; }
+    .date-chip:hover { border-color: var(--navy-800); color: var(--navy-900); }
     .date-chip.selected {
-      background: #2563eb;
-      border-color: #2563eb;
+      background: var(--navy-900);
+      border-color: var(--navy-900);
       color: #ffffff;
-      font-weight: 500;
     }
 
+    /* ปุ่มในการ์ด: จัดเป็น 2 แถวกระชับ */
     .img-actions {
       display: flex;
-      gap: 5px;
-      margin-top: 8px;
-      padding-top: 8px;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 7px;
+      padding-top: 7px;
       border-top: 1px solid #f1f5f9;
-      flex-wrap: wrap;
+    }
+    .action-row-primary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+    }
+    .action-row-secondary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
     .img-actions button, .img-actions a {
-      flex: 1;
-      min-width: 66px;
       text-align: center;
       text-decoration: none;
       font-family: inherit;
-      font-size: 11.5px;
-      padding: 5px 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 6px;
       border-radius: 5px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3.5px;
+      white-space: nowrap;
+      transition: all 0.15s;
     }
-    .img-actions button:hover, .img-actions a:hover { background: #e2e8f0; }
+    .img-actions button:hover, .img-actions a:hover { background: #e2e8f0; color: #0f172a; }
     .img-actions .followup-btn {
-      flex: 1 1 100%;
-      background: #0b1b32;
-      border-color: #0b1b32;
+      background: var(--navy-900);
+      border-color: var(--navy-900);
       color: #fde68a;
       font-weight: 600;
-      padding: 6px 8px;
+      padding: 5.5px 8px;
     }
-    .img-actions .followup-btn:hover { background: #122a4d; color: #ffffff; }
+    .img-actions .followup-btn:hover { background: var(--navy-800); color: #ffffff; }
     .img-actions .drive-btn {
       color: #065f46;
       border-color: #6ee7b7;
       background: #ecfdf5;
       font-weight: 600;
-      flex: 1.35;
     }
     .img-actions .drive-btn:hover { background: #d1fae5; }
     .img-actions .edit-btn { color: #b45309; border-color: #fde68a; background: #fffbeb; }
@@ -398,84 +533,147 @@
     /* แผนที่ */
     #map { flex: 1; height: 100%; z-index: 1; }
 
-    /* แถบเขตแดน (มุมล่างซ้าย) */
+    /* แถบเขตแดน + ความทึบภาพ (มุมล่างซ้าย) */
     .map-dock {
       position: absolute;
-      left: 390px;
+      left: 378px;
       bottom: 18px;
       z-index: 600;
       display: flex;
       align-items: center;
+      gap: 8px;
     }
 
     /* แถบสลับแผนที่ฐาน (มุมขวาบน) */
     .basemap-dock {
       position: absolute;
       top: 14px;
-      right: 16px;
+      right: 14px;
       z-index: 600;
     }
 
     .dock-pill {
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
       padding: 5px 8px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
-      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 4px 14px rgba(11, 27, 50, 0.16);
+      border: 1px solid #cbd5e1;
       display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 12.5px;
-      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
     }
-    .boundary-pill {
-      padding: 6px 14px;
-      gap: 8px;
-    }
+    .dock-sep { width: 1px; height: 16px; background: #e2e8f0; }
+    .boundary-pill { padding: 6px 12px; gap: 8px; }
     .bnd-check {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
       user-select: none;
-      font-size: 12.5px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       color: #1e293b;
+      white-space: nowrap;
     }
     .bnd-check input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: #2563eb;
+      width: 14px;
+      height: 14px;
+      accent-color: var(--navy-800);
+      cursor: pointer;
+    }
+    .opacity-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .opacity-wrap input[type="range"] {
+      width: 80px;
+      accent-color: var(--navy-800);
       cursor: pointer;
     }
     .swatch-line {
       display: inline-block;
-      width: 16px;
-      height: 4px;
+      width: 14px;
+      height: 3.5px;
       border-radius: 999px;
     }
     .swatch-red { background: #dc2626; border: 1px solid #991b1b; }
     .base-btn {
       font-family: inherit;
-      font-size: 12.5px;
-      padding: 5px 12px;
+      font-size: 12px;
+      padding: 5px 10px;
       border: none;
-      border-radius: 999px;
+      border-radius: 6px;
       background: transparent;
       color: #334155;
       cursor: pointer;
-      font-weight: 500;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: all 0.15s;
     }
-    .base-btn.active { background: #2563eb; color: #ffffff; }
+    .base-btn.active { background: var(--navy-900); color: #ffffff; }
     .base-btn:hover:not(.active) { background: #f1f5f9; }
+
+    /* Live Mouse Coordinate Bar + Scale Bar */
+    .mouse-coord-bar {
+      position: absolute;
+      bottom: 18px;
+      right: 140px;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(11, 27, 50, 0.88);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(11, 27, 50, 0.22);
+      white-space: nowrap;
+      user-select: text;
+    }
+    .mouse-coord-sep {
+      width: 1px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .mouse-coord-label {
+      color: var(--gold-400);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .leaflet-control-scale {
+      margin-bottom: 18px !important;
+      margin-right: 14px !important;
+    }
+    .leaflet-control-scale-line {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1.5px solid var(--navy-900) !important;
+      border-top: none !important;
+      color: var(--navy-900) !important;
+      font-family: 'IBM Plex Sans Thai', sans-serif !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      padding: 2px 6px !important;
+      border-radius: 0 0 4px 4px;
+    }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(7, 18, 34, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -490,8 +688,8 @@
       max-width: 520px;
       max-height: 92vh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 50px rgba(0,0,0,0.4);
+      padding: 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
     }
     .modal-head {
       display: flex;
@@ -501,37 +699,48 @@
       padding-bottom: 10px;
       border-bottom: 1px solid #e2e8f0;
     }
+    .modal-head h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
     .modal-close {
       background: #f1f5f9;
       border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
     }
-    .form-group { margin-bottom: 12px; }
+    .modal-close:hover { background: #e2e8f0; color: #0f172a; }
+    .form-group { margin-bottom: 11px; }
     .form-group label {
       display: block;
-      font-size: 12.5px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       color: #334155;
       margin-bottom: 4px;
     }
     .form-control {
       width: 100%;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 7px;
     }
-    .form-control:focus { outline: none; border-color: #2563eb; }
+    .form-control:focus { outline: none; border-color: var(--navy-800); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .status-box {
-      font-size: 12.5px;
-      padding: 9px 12px;
-      border-radius: 6px;
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 7px;
       margin-bottom: 12px;
       display: none;
     }
@@ -557,11 +766,11 @@
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       padding: 7px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       margin-top: 6px;
       cursor: pointer;
     }
-    .inline-check input { width: 15px; height: 15px; accent-color: #2563eb; cursor: pointer; }
+    .inline-check input { width: 15px; height: 15px; accent-color: var(--navy-800); cursor: pointer; }
 
     /* กล่องพิกัดจุดกลาง (DMS) */
     .coord-card {
@@ -579,7 +788,7 @@
       margin-bottom: 6px;
       flex-wrap: wrap;
     }
-    .coord-card-head label { margin-bottom: 0; font-weight: 600; color: #0f172a; }
+    .coord-card-head label { margin-bottom: 0; font-weight: 600; color: #0f172a; display: inline-flex; align-items: center; gap: 5px; }
     .dms-preview {
       font-size: 11.5px;
       color: #047857;
@@ -596,6 +805,7 @@
     .km-chip {
       font-family: inherit;
       font-size: 11px;
+      font-weight: 600;
       padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
@@ -604,8 +814,8 @@
       cursor: pointer;
     }
     .km-chip:hover, .km-chip.active {
-      background: #2563eb;
-      border-color: #2563eb;
+      background: var(--navy-900);
+      border-color: var(--navy-900);
       color: #ffffff;
     }
     .adv-bounds {
@@ -618,14 +828,18 @@
     .adv-bounds summary {
       cursor: pointer;
       user-select: none;
-      font-weight: 500;
+      font-weight: 600;
       color: #475569;
     }
-    .adv-bounds summary:hover { color: #1d4ed8; }
+    .adv-bounds summary:hover { color: var(--navy-900); }
 
+    @media (max-width: 1180px) {
+      .mouse-coord-bar { display: none; }
+    }
     @media (max-width: 820px) {
       .sidebar { width: 295px; }
-      .map-dock { left: 308px; }
+      .map-dock { left: 306px; }
+      .topbar-title span { display: none; }
     }
   </style>
 </head>
@@ -634,12 +848,35 @@
   <!-- แถบด้านบน -->
   <header class="topbar">
     <div class="topbar-left">
-      <a class="back-link" href="index.html">← หน้าหลัก</a>
-      <div class="topbar-title">🛰️ ระบบคลังภาพถ่ายดาวเทียมแสดงผลบนแผนที่</div>
+      <div class="topbar-title">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+        <span>ระบบคลังภาพถ่ายดาวเทียม</span>
+      </div>
+      <nav class="portal-nav" aria-label="สลับหน้าเครื่องมือ">
+        <a class="portal-nav-link" href="index.html" title="กลับไปหน้าหลักพอร์ทัล">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>หน้าหลัก</span>
+        </a>
+        <a class="portal-nav-link" href="https://sentinel-viewer.onrender.com/" title="ระบบบริการและวิเคราะห์ภาพถ่ายดาวเทียม">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>วิเคราะห์</span>
+        </a>
+        <a class="portal-nav-link" href="https://sentinel-viewer.onrender.com/fire" title="ระบบตรวจสอบไฟป่าและพื้นที่เผาไหม้">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span>ไฟป่า</span>
+        </a>
+        <a class="portal-nav-link active" href="archive.html" title="ระบบคลังภาพถ่ายดาวเทียม (ปัจจุบัน)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>คลังภาพ</span>
+        </a>
+      </nav>
     </div>
     <div class="topbar-right">
-      <span class="staff-badge" id="staffBadge">👤 เจ้าหน้าที่</span>
-      <button class="btn btn-success" onclick="openUploadModal()">📤 อัปโหลดภาพ</button>
+      <span class="staff-badge" id="staffBadge">เจ้าหน้าที่</span>
+      <button class="btn btn-success" onclick="openUploadModal()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>อัปโหลดภาพ</span>
+      </button>
       <button class="btn btn-outline" id="authBtn" onclick="handleAuthClick()">เข้าสู่ระบบ / สมัคร</button>
     </div>
   </header>
@@ -650,10 +887,13 @@
       <div class="sidebar-head">
         <div class="search-row">
           <input class="search-input" id="searchInput" type="text"
-            placeholder="🔍 ชื่อพื้นที่ หรือ พิกัด DMS / Lat,Lon..."
+            placeholder="ชื่อพื้นที่ หรือ พิกัด DMS / Lat,Lon..."
             oninput="onSearchTyping()"
             onkeydown="if(event.key==='Enter'){event.preventDefault();runCoordOrTextSearch();}" />
-          <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="runCoordOrTextSearch()">📍 ค้นหา</button>
+          <button class="btn btn-primary btn-sm" onclick="runCoordOrTextSearch()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>ค้นหา</span>
+          </button>
         </div>
 
         <div class="coord-banner" id="coordBanner">
@@ -664,7 +904,7 @@
         <!-- ตัวกรองเจ้าหน้าที่ (แสดงเฉพาะบัญชีแอดมิน) -->
         <div class="owner-filter-wrap" id="ownerFilterWrap">
           <select class="select-input" id="ownerFilter" onchange="renderList()">
-            <option value="">👑 เจ้าหน้าที่ทั้งหมด (มุมมองแอดมิน)</option>
+            <option value="">เจ้าหน้าที่ทั้งหมด (มุมมองแอดมิน)</option>
           </select>
         </div>
 
@@ -676,9 +916,18 @@
         </select>
 
         <div class="quick-row">
-          <button class="quick-btn" onclick="toggleAllAreas(true)">👁️ แสดงทั้งหมด</button>
-          <button class="quick-btn" onclick="toggleAllAreas(false)">🙈 ซ่อนทั้งหมด</button>
-          <button class="quick-btn" onclick="zoomAllOverlays()">🎯 ซูมทั้งหมด</button>
+          <button class="quick-btn" onclick="toggleAllAreas(true)">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>แสดงหมด</span>
+          </button>
+          <button class="quick-btn" onclick="toggleAllAreas(false)">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            <span>ซ่อนหมด</span>
+          </button>
+          <button class="quick-btn" onclick="zoomAllOverlays()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+            <span>ซูมทั้งหมด</span>
+          </button>
         </div>
       </div>
 
@@ -695,13 +944,22 @@
     <!-- แถบสลับแผนที่ฐาน (มุมขวาบน) -->
     <div class="basemap-dock">
       <div class="dock-pill">
-        <button class="base-btn active" id="btn-osm" onclick="setBasemap('osm')">🗺️ แผนที่</button>
-        <button class="base-btn" id="btn-esri" onclick="setBasemap('esri')">🛰️ ดาวเทียม</button>
-        <button class="base-btn" id="btn-topo" onclick="setBasemap('topo')">⛰️ ภูมิประเทศ</button>
+        <button class="base-btn active" id="btn-osm" onclick="setBasemap('osm')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>แผนที่</span>
+        </button>
+        <button class="base-btn" id="btn-esri" onclick="setBasemap('esri')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>ดาวเทียม</span>
+        </button>
+        <button class="base-btn" id="btn-topo" onclick="setBasemap('topo')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+          <span>ภูมิประเทศ</span>
+        </button>
       </div>
     </div>
 
-    <!-- แถบเส้นเขตแดน (มุมล่างซ้าย) -->
+    <!-- แถบเส้นเขตแดน + ความทึบภาพ (มุมล่างซ้าย) -->
     <div class="map-dock">
       <div class="dock-pill boundary-pill">
         <label class="bnd-check">
@@ -709,7 +967,20 @@
           <span class="swatch-line swatch-red"></span>
           <span>เส้นเขตแดน</span>
         </label>
+        <span class="dock-sep"></span>
+        <div class="opacity-wrap" title="ปรับความทึบของภาพถ่ายดาวเทียมบนแผนที่">
+          <span>ความทึบ</span>
+          <input id="overlayOpacitySlider" type="range" min="15" max="100" value="100" oninput="onOverlayOpacityChange(this.value)" />
+          <span id="overlayOpacityVal">100%</span>
+        </div>
       </div>
+    </div>
+
+    <!-- แถบพิกัดเมาส์ (Lat/Lon + MGRS) -->
+    <div id="mouseCoordBar" class="mouse-coord-bar" title="พิกัดตำแหน่งเมาส์ปัจจุบันบนแผนที่ (WGS84 / MGRS)">
+      <span><span class="mouse-coord-label">Lat/Lon</span><span id="mouseLatLonVal">13.75630, 100.50180</span></span>
+      <span class="mouse-coord-sep"></span>
+      <span><span class="mouse-coord-label">MGRS</span><span id="mouseMgrsVal">47P PR 6236 2128</span></span>
     </div>
   </div>
 
@@ -717,7 +988,7 @@
   <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
     <div class="modal-box" style="max-width:420px;">
       <div class="modal-head">
-        <h3 id="authModalTitle">🔐 เข้าสู่ระบบเจ้าหน้าที่</h3>
+        <h3 id="authModalTitle">เข้าสู่ระบบเจ้าหน้าที่</h3>
         <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
       </div>
 
@@ -759,7 +1030,7 @@
           <label>ยืนยันรหัสผ่านอีกครั้ง *</label>
           <input class="form-control" id="signupPassConfirm" type="password" minlength="6" required placeholder="กรอกรหัสผ่านให้ตรงกัน" />
         </div>
-        <button class="btn btn-success" id="signupSubmitBtn" type="submit" style="width:100%;">✨ สมัครสมาชิกและเข้าใช้งาน</button>
+        <button class="btn btn-success" id="signupSubmitBtn" type="submit" style="width:100%;">สมัครสมาชิกและเข้าใช้งาน</button>
       </form>
     </div>
   </div>
@@ -768,7 +1039,10 @@
   <div class="modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeModal('uploadModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>📤 อัปโหลดภาพถ่ายดาวเทียมเข้าคลัง</h3>
+        <h3>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>อัปโหลดภาพถ่ายดาวเทียมเข้าคลัง</span>
+        </h3>
         <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
       </div>
       <div class="status-box" id="uploadStatus"></div>
@@ -806,8 +1080,11 @@
         <!-- พิกัดกึ่งกลางจุดเดียว (DMS) -->
         <div class="coord-card">
           <div class="coord-card-head">
-            <label for="centerCoordInput">📍 พิกัดกึ่งกลางภาพ (DMS)</label>
-            <button type="button" class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;" onclick="fillCurrentMapCenter()">📍 ใช้กลางจอตอนนี้</button>
+            <label for="centerCoordInput">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>พิกัดกึ่งกลางภาพ (DMS)</span>
+            </label>
+            <button type="button" class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;" onclick="fillCurrentMapCenter()">ใช้กลางจอตอนนี้</button>
           </div>
           <input class="form-control" id="centerCoordInput" type="text"
             placeholder="เช่น 13°45'27.0&quot;N 104°58'16.0&quot;E (รองรับ DMS / Lat,Lon / UTM / MGRS)"
@@ -839,7 +1116,7 @@
           </div>
 
           <details class="adv-bounds" id="advBoundsDetails">
-            <summary>⚙️ ดู / ปรับพิกัดขอบทั้ง 4 ด้านเอง (ขั้นสูง)</summary>
+            <summary>ดู / ปรับพิกัดขอบทั้ง 4 ด้านเอง (ขั้นสูง)</summary>
             <div style="margin-top:8px; margin-bottom:6px;">
               <button type="button" class="btn btn-sm" style="background:#f1f5f9;color:#334155;" onclick="fillCurrentMapBounds()">ใช้กรอบหน้าจอแผนที่ตอนนี้ทั้ง 4 ด้าน</button>
             </div>
@@ -853,7 +1130,7 @@
         </div>
 
         <div class="form-group">
-          <label>🔗 ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive) <small style="color:#64748b;">(ไม่บังคับ — สำหรับให้โหลดไปเปิดใน QGIS)</small></label>
+          <label>ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive) <small style="color:#64748b;">(ไม่บังคับ — สำหรับให้โหลดไปเปิดใน QGIS)</small></label>
           <input class="form-control" id="imgDriveUrl" type="url" placeholder="https://drive.google.com/file/d/..." />
         </div>
 
@@ -862,7 +1139,7 @@
           <input class="form-control" id="imgNotes" type="text" placeholder="เช่น ภาพสีจริง TCI / ผลเปรียบเทียบ NDVI" />
         </div>
 
-        <button class="btn btn-success" id="uploadSubmitBtn" type="submit" style="width:100%;padding:10px;">💾 บันทึกและแสดงบนแผนที่ทันที</button>
+        <button class="btn btn-success" id="uploadSubmitBtn" type="submit" style="width:100%;padding:10px;">บันทึกและแสดงบนแผนที่ทันที</button>
       </form>
     </div>
   </div>
@@ -871,7 +1148,10 @@
   <div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeModal('editModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>✏️ แก้ไขข้อมูลภาพ</h3>
+        <h3>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>แก้ไขข้อมูลภาพ</span>
+        </h3>
         <button class="modal-close" onclick="closeModal('editModal')">✕</button>
       </div>
       <div class="status-box" id="editStatus"></div>
@@ -905,7 +1185,7 @@
         </div>
 
         <div class="form-group">
-          <label>🔗 ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive)</label>
+          <label>ลิงก์ไฟล์ต้นฉบับ 16-bit (Google Drive)</label>
           <input class="form-control" id="editDriveUrl" type="url" placeholder="https://drive.google.com/file/d/..." />
         </div>
 
@@ -915,7 +1195,7 @@
         </div>
 
         <details class="adv-bounds" id="editBoundsDetails" style="margin-bottom:14px;">
-          <summary>⚙️ แก้ไขพิกัดขอบภาพทั้ง 4 ด้าน (ถ้าต้องการ)</summary>
+          <summary>แก้ไขพิกัดขอบภาพทั้ง 4 ด้าน (ถ้าต้องการ)</summary>
           <div class="grid-2" style="margin-top:8px;">
             <input class="form-control" id="editMinLat" type="number" step="any" placeholder="Min Lat (ใต้)" />
             <input class="form-control" id="editMaxLat" type="number" step="any" placeholder="Max Lat (เหนือ)" />
@@ -924,7 +1204,7 @@
           </div>
         </details>
 
-        <button class="btn btn-primary" id="editSubmitBtn" type="submit" style="width:100%;padding:10px;">💾 บันทึกการแก้ไข</button>
+        <button class="btn btn-primary" id="editSubmitBtn" type="submit" style="width:100%;padding:10px;">บันทึกการแก้ไข</button>
       </form>
     </div>
   </div>
@@ -976,6 +1256,9 @@
         document.getElementById('btn-' + k).classList.toggle('active', k === key);
       });
     }
+
+    // Scale Bar (Metric)
+    L.control.scale({ position: 'bottomright', imperial: false, maxWidth: 120 }).addTo(map);
 
     // ====== 2.5 เส้นเขตแดนประเทศไทย ======
     let borderLayer = null;
@@ -1031,12 +1314,24 @@
     let archiveRecords = [];
     const activeAreaOverlays = {};  // areaKey -> { recordId, layer }
     const selectedDateByArea = {};  // areaKey -> recordId
-    const IMAGE_OPACITY = 1.0;      // แสดงภาพชัดเต็ม 100%
+    let overlayOpacity = 1.0;
     let preparedBlob = null;
     let uploadedImageAspect = 2.033;
     let boundsLockedByGeotiff = false;
-    let coordFilter = null;         // { lat, lon }
+    let coordFilter = null;
     let coordMarker = null;
+
+    function onOverlayOpacityChange(val) {
+      const pct = Math.max(15, Math.min(100, Number(val) || 100));
+      overlayOpacity = pct / 100;
+      const lbl = document.getElementById('overlayOpacityVal');
+      if (lbl) lbl.textContent = pct + '%';
+      Object.values(activeAreaOverlays).forEach(entry => {
+        if (entry.layer && typeof entry.layer.setOpacity === 'function') {
+          entry.layer.setOpacity(overlayOpacity);
+        }
+      });
+    }
 
     // ====== 4. ตัวแปลงพิกัด (DMS / DDM / DD / UTM / MGRS) ======
     function fmtDMS(val, isLat) {
@@ -1054,6 +1349,66 @@
     function fmtDMSPair(lat, lon) {
       return `${fmtDMS(lat, true)} ${fmtDMS(lon, false)}`;
     }
+
+    function latLonToMgrs(lat, lon) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -80 || lat > 84) return "-";
+      const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
+      const e2 = f * (2 - f);
+      const ep2 = e2 / (1 - e2);
+      const zone = Math.floor((lon + 180) / 6) + 1;
+      const lonOrigin = (zone - 1) * 6 - 180 + 3;
+      const phi = (lat * Math.PI) / 180;
+      const lam = ((lon - lonOrigin) * Math.PI) / 180;
+      const sinP = Math.sin(phi), cosP = Math.cos(phi), tanP = Math.tan(phi);
+      const N = a / Math.sqrt(1 - e2 * sinP * sinP);
+      const T = tanP * tanP;
+      const C = ep2 * cosP * cosP;
+      const A = cosP * lam;
+      const M = a * (
+        (1 - e2 / 4 - (3 * e2 * e2) / 64 - (5 * e2 * e2 * e2) / 256) * phi
+        - ((3 * e2) / 8 + (3 * e2 * e2) / 32 + (45 * e2 * e2 * e2) / 1024) * Math.sin(2 * phi)
+        + ((15 * e2 * e2) / 256 + (45 * e2 * e2 * e2) / 1024) * Math.sin(4 * phi)
+        - ((35 * e2 * e2 * e2) / 3072) * Math.sin(6 * phi)
+      );
+      const easting = k0 * N * (
+        A + ((1 - T + C) * Math.pow(A, 3)) / 6
+        + ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120
+      ) + 500000.0;
+      let northing = k0 * (
+        M + N * tanP * (
+          (A * A) / 2
+          + ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24
+          + ((61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6)) / 720
+        )
+      );
+      if (lat < 0) northing += 10000000.0;
+
+      const bands = "CDEFGHJKLMNPQRSTUVWX";
+      const bandIdx = Math.min(bands.length - 1, Math.max(0, Math.floor((lat + 80) / 8)));
+      const band = bands[bandIdx];
+
+      const setNum = ((zone - 1) % 6) + 1;
+      const colSets = ["ABCDEFGH", "JKLMNPQR", "STUVWXYZ"];
+      const colIdx = Math.floor(easting / 100000) - 1;
+      if (colIdx < 0 || colIdx > 7) return "-";
+      const colChar = colSets[(setNum - 1) % 3][colIdx];
+
+      const rowStr = setNum % 2 === 1 ? "ABCDEFGHJKLMNPQRSTUV" : "FGHJKLMNPQRSTUVABCDE";
+      const rowIdx = Math.floor((northing % 2000000) / 100000);
+      const rowChar = rowStr[rowIdx];
+
+      const eRem = Math.floor(easting % 100000).toString().padStart(5, "0").slice(0, 4);
+      const nRem = Math.floor(northing % 100000).toString().padStart(5, "0").slice(0, 4);
+      return `${zone}${band} ${colChar}${rowChar} ${eRem} ${nRem}`;
+    }
+
+    map.on('mousemove', (e) => {
+      const llEl = document.getElementById('mouseLatLonVal');
+      const mgEl = document.getElementById('mouseMgrsVal');
+      if (!llEl || !mgEl) return;
+      llEl.textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      mgEl.textContent = latLonToMgrs(e.latlng.lat, e.latlng.lng);
+    });
 
     function utmToLatLon(zone, easting, northing, isNorthern = true) {
       const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
@@ -1174,9 +1529,9 @@
         if (coordMarker) map.removeLayer(coordMarker);
         coordMarker = L.circleMarker([pt.lat, pt.lon], {
           radius: 8, color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9, weight: 2.5
-        }).addTo(map).bindPopup(`📍 พิกัดที่ค้นหา<br/><b>${dmsTxt}</b>`).openPopup();
+        }).addTo(map).bindPopup(`พิกัดที่ค้นหา<br/><b>${dmsTxt}</b>`).openPopup();
         map.setView([pt.lat, pt.lon], Math.max(map.getZoom(), 12));
-        document.getElementById('coordBannerText').textContent = `📍 กรองภาพที่คลุม ${dmsTxt}`;
+        document.getElementById('coordBannerText').textContent = `กรองภาพที่คลุม ${dmsTxt}`;
         document.getElementById('coordBanner').classList.add('show');
       } else {
         clearCoordFilter(false);
@@ -1245,7 +1600,7 @@
       const pt = parseCoordinate(raw);
       if (!pt) {
         previewEl.className = 'dms-preview err';
-        previewEl.textContent = '❌ อ่านพิกัดไม่ได้ ลองใส่เช่น 13°45\'27.0"N 104°58\'16.0"E หรือ 13.7575, 104.9711';
+        previewEl.textContent = 'อ่านพิกัดไม่ได้ ลองใส่เช่น 13°45\'27.0"N 104°58\'16.0"E หรือ 13.7575, 104.9711';
         return false;
       }
 
@@ -1262,7 +1617,7 @@
       document.getElementById('maxLon').value = (pt.lon + dLon).toFixed(6);
 
       previewEl.className = 'dms-preview';
-      previewEl.textContent = `✅ พิกัด DMS: ${fmtDMSPair(pt.lat, pt.lon)} (กรอบ ${widthKm.toFixed(1)} × ${heightKm.toFixed(2)} กม.)`;
+      previewEl.textContent = `พิกัด DMS: ${fmtDMSPair(pt.lat, pt.lon)} (กรอบ ${widthKm.toFixed(1)} × ${heightKm.toFixed(2)} กม.)`;
       return true;
     }
 
@@ -1280,7 +1635,7 @@
 
       const previewEl = document.getElementById('dmsPreview');
       previewEl.className = 'dms-preview';
-      previewEl.textContent = `✅ ${sourceLabel ? sourceLabel + ' — ' : ''}จุดกลาง ${dmsTxt} (${widthKm.toFixed(2)} × ${heightKm.toFixed(2)} กม.)`;
+      previewEl.textContent = `${sourceLabel ? sourceLabel + ' — ' : ''}จุดกลาง ${dmsTxt} (${widthKm.toFixed(2)} × ${heightKm.toFixed(2)} กม.)`;
     }
 
     function onManualBoundsEdit() {
@@ -1320,8 +1675,8 @@
       document.getElementById('loginForm').style.display = isSignup ? 'none' : 'block';
       document.getElementById('signupForm').style.display = isSignup ? 'block' : 'none';
       document.getElementById('authModalTitle').textContent = isSignup
-        ? '✨ สมัครสมาชิกใหม่'
-        : '🔐 เข้าสู่ระบบเจ้าหน้าที่';
+        ? 'สมัครสมาชิกใหม่'
+        : 'เข้าสู่ระบบเจ้าหน้าที่';
       document.getElementById('loginStatus').className = 'status-box';
     }
 
@@ -1385,11 +1740,11 @@
       };
       isAdmin = currentProfile.role === 'admin';
 
-      badge.style.display = 'inline-block';
+      badge.style.display = 'inline-flex';
       badge.classList.toggle('admin', isAdmin);
       badge.textContent = isAdmin
-        ? `👑 แอดมิน: ${currentProfile.display_name}`
-        : `👤 ${currentProfile.display_name}`;
+        ? `แอดมิน: ${currentProfile.display_name}`
+        : `${currentProfile.display_name}`;
       authBtn.textContent = 'ออกจากระบบ';
 
       if (isAdmin) {
@@ -1437,10 +1792,10 @@
         ownerMap.get(uid).count += 1;
       });
 
-      const opts = [`<option value="">👑 เจ้าหน้าที่ทั้งหมด (${archiveRecords.length} ภาพ)</option>`];
+      const opts = [`<option value="">เจ้าหน้าที่ทั้งหมด (${archiveRecords.length} ภาพ)</option>`];
       for (const [uid, info] of ownerMap.entries()) {
-        const icon = info.role === 'admin' ? '👑' : '👤';
-        const label = `${icon} ${info.name}${info.email && info.email !== info.name ? ` (${info.email})` : ''} — ${info.count} ภาพ`;
+        const roleTag = info.role === 'admin' ? '[แอดมิน] ' : '';
+        const label = `${roleTag}${info.name}${info.email && info.email !== info.name ? ` (${info.email})` : ''} — ${info.count} ภาพ`;
         opts.push(`<option value="${escapeHtml(uid)}">${escapeHtml(label)}</option>`);
       }
       sel.innerHTML = opts.join('');
@@ -1471,7 +1826,7 @@
           showStatus('loginStatus', 'err', 'เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง');
           return;
         }
-        showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ! กำลังโหลดคลังภาพ...');
+        showStatus('loginStatus', 'ok', 'เข้าสู่ระบบสำเร็จ กำลังโหลดคลังภาพ...');
         setTimeout(() => {
           closeModal('loginModal');
           if (openUploadAfterLogin) {
@@ -1526,7 +1881,7 @@
         }
 
         if (data?.session) {
-          showStatus('loginStatus', 'ok', '✅ สมัครสมาชิกสำเร็จ! กำลังเข้าสู่คลังภาพของคุณ...');
+          showStatus('loginStatus', 'ok', 'สมัครสมาชิกสำเร็จ กำลังเข้าสู่คลังภาพของคุณ...');
           document.getElementById('signupForm').reset();
           setTimeout(() => {
             closeModal('loginModal');
@@ -1539,7 +1894,7 @@
           showStatus(
             'loginStatus',
             'ok',
-            '✅ สมัครสำเร็จ! กรุณายืนยันลิงก์ในอีเมลของคุณก่อนเข้าสู่ระบบ (หรือแจ้งแอดมินปิด Confirm email ใน Supabase เพื่อให้เข้าใช้งานได้ทันที)'
+            'สมัครสำเร็จ กรุณายืนยันลิงก์ในอีเมลของคุณก่อนเข้าสู่ระบบ (หรือแจ้งแอดมินปิด Confirm email ใน Supabase เพื่อให้เข้าใช้งานได้ทันที)'
           );
           document.getElementById('signupForm').reset();
         }
@@ -1707,7 +2062,7 @@
         populateOwnerFilter();
         renderList();
 
-        showStatus('editStatus', 'ok', '✅ บันทึกการแก้ไขเรียบร้อย!');
+        showStatus('editStatus', 'ok', 'บันทึกการแก้ไขเรียบร้อยแล้ว');
         setTimeout(() => closeModal('editModal'), 500);
       } catch (err) {
         showStatus('editStatus', 'err', 'แก้ไขไม่สำเร็จ: ' + err.message);
@@ -1838,16 +2193,16 @@
       const cLon = (rec.min_lon + rec.max_lon) / 2;
       const driveHref = safeHref(rec.drive_url);
       const followUpHref = buildFollowUpUrl(rec);
-      const ownerLine = isAdmin ? `<br/>👤 ผู้ลงข้อมูล: ${escapeHtml(getOwnerLabel(rec))}` : '';
-      const layer = L.imageOverlay(rec.image_url, bounds, { opacity: IMAGE_OPACITY, interactive: true }).addTo(map);
+      const ownerLine = isAdmin ? `<br/>ผู้ลงข้อมูล: ${escapeHtml(getOwnerLabel(rec))}` : '';
+      const layer = L.imageOverlay(rec.image_url, bounds, { opacity: overlayOpacity, interactive: true }).addTo(map);
       layer.bindPopup(
         `<strong>${escapeHtml(rec.title)}</strong><br/>` +
-        `📅 วันที่: ${rec.capture_date || '-'}<br/>` +
-        `📍 ${fmtDMSPair(cLat, cLon)}<br/>` +
-        `🛰️ ${escapeHtml(rec.sensor || '-')}` +
+        `วันที่: ${rec.capture_date || '-'}<br/>` +
+        `พิกัด: ${fmtDMSPair(cLat, cLon)}<br/>` +
+        `ดาวเทียม: ${escapeHtml(rec.sensor || '-')}` +
         ownerLine +
-        `<br/><a href="${escapeHtml(followUpHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#1d4ed8;font-weight:600;text-decoration:none;">📸 โหลดภาพวันใหม่ (กรอบเดิม)</a>` +
-        (driveHref ? `<br/><a href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;color:#059669;font-weight:600;text-decoration:none;">📥 โหลดต้นฉบับ 16-bit (Google Drive)</a>` : '')
+        `<br/><a href="${escapeHtml(followUpHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#1d4ed8;font-weight:600;text-decoration:none;">โหลดภาพวันใหม่ (กรอบเดิม) →</a>` +
+        (driveHref ? `<br/><a href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;color:#059669;font-weight:600;text-decoration:none;">โหลดต้นฉบับ 16-bit (Google Drive) →</a>` : '')
       );
       activeAreaOverlays[areaKey] = { recordId: rec.id, layer };
       updateVisibleCount();
@@ -1940,12 +2295,14 @@
         updateVisibleCount();
         box.innerHTML = `
           <div class="login-empty-box">
-            <div class="lock-icon">🔐</div>
-            <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">คลังภาพแยกตามบัญชีผู้ใช้งาน</div>
+            <div class="lock-icon-wrap">
+              <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">คลังภาพแยกตามบัญชีผู้ใช้งาน</div>
             <div>เข้าสู่ระบบหรือสมัครสมาชิกใหม่เพื่อดูและจัดการภาพถ่ายดาวเทียมของคุณ</div>
             <div class="login-empty-actions">
               <button class="btn btn-primary" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
-              <button class="btn btn-outline-dark" onclick="openAuthModal('signup')">✨ สมัครสมาชิก</button>
+              <button class="btn btn-outline-dark" onclick="openAuthModal('signup')">สมัครสมาชิก</button>
             </div>
           </div>
         `;
@@ -1959,8 +2316,8 @@
 
       if (!groups.length) {
         box.innerHTML = coordFilter
-          ? `<div style="text-align:center;color:#94a3b8;font-size:13px;padding:30px 10px;">ไม่พบภาพในคลังที่ครอบคลุมพิกัดนี้</div>`
-          : `<div style="text-align:center;color:#94a3b8;font-size:13px;padding:30px 10px;">ยังไม่มีภาพในคลัง<br/>กดปุ่ม <strong>📤 อัปโหลดภาพ</strong> ด้านบนเพื่อเพิ่มภาพแรกได้เลย</div>`;
+          ? `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:30px 10px;">ไม่พบภาพในคลังที่ครอบคลุมพิกัดนี้</div>`
+          : `<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:30px 10px;">ยังไม่มีภาพในคลัง<br/>กดปุ่ม <strong>อัปโหลดภาพ</strong> ด้านบนเพื่อเพิ่มภาพแรกได้เลย</div>`;
         return;
       }
 
@@ -1972,7 +2329,7 @@
         const chipsHtml = g.items.map(item => `
           <button class="date-chip ${item.id === rec.id ? 'selected' : ''}"
             onclick="selectAreaDate('${safeKey}', '${item.id}')">
-            📅 ${item.capture_date || 'ไม่ระบุวัน'}
+            ${item.capture_date || 'ไม่ระบุวัน'}
           </button>
         `).join('');
 
@@ -1987,7 +2344,7 @@
                   <span class="date-count-badge">${g.items.length} วัน</span>
                 </div>
                 <div class="img-info">
-                  ${isAdmin ? `<span class="owner-tag">👤 ${escapeHtml(g.ownerLabel)}</span>` : ''}
+                  ${isAdmin ? `<span class="owner-tag">${escapeHtml(g.ownerLabel)}</span>` : ''}
                   <span class="sensor-tag">${escapeHtml(rec.sensor || 'Sentinel-2')}</span>
                   ${driveHref ? `<span class="drive-tag">16-bit Drive</span>` : ''}
                   <span>${rec.capture_date || 'ไม่ระบุวันที่'}</span>
@@ -1997,19 +2354,38 @@
             </div>
 
             <div class="date-chips-wrap">
-              <div class="date-chips-label">เลือกวันที่ของพื้นที่นี้:</div>
+              <span class="date-chips-label">วันที่:</span>
               <div class="date-chips">${chipsHtml}</div>
             </div>
 
             <div class="img-actions">
-              <button class="followup-btn" onclick="openFollowUpInViewer('${safeKey}')">📸 โหลดภาพวันใหม่ (กรอบเดิม)</button>
-              <button onclick="zoomToArea('${safeKey}')">🎯 ซูมดู</button>
-              ${driveHref
-                ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📥 16-bit (Drive)</a>`
-                : `<a href="${rec.image_url}" target="_blank" download>⬇️ โหลด</a>`}
-              <button class="edit-btn" onclick="openEditModal('${rec.id}', '${safeKey}')">✏️ แก้ไข</button>
-              <button class="add-date-btn" onclick="openAddDateForArea('${safeKey}')">➕ เพิ่มวัน</button>
-              <button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeKey}')">🗑️ ลบวันนี้</button>
+              <div class="action-row-primary">
+                <button class="followup-btn" onclick="openFollowUpInViewer('${safeKey}')">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                  <span>โหลดภาพวันใหม่ (กรอบเดิม)</span>
+                </button>
+                <button onclick="zoomToArea('${safeKey}')" title="ซูมไปยังพื้นที่นี้">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                  <span>ซูม</span>
+                </button>
+              </div>
+              <div class="action-row-secondary">
+                ${driveHref
+                  ? `<a class="drive-btn" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer" title="ดาวน์โหลดต้นฉบับ 16-bit จาก Google Drive"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>16-bit</span></a>`
+                  : `<a href="${rec.image_url}" target="_blank" download title="ดาวน์โหลดภาพพรีวิว"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>โหลด</span></a>`}
+                <button class="edit-btn" onclick="openEditModal('${rec.id}', '${safeKey}')" title="แก้ไขข้อมูลภาพ">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  <span>แก้ไข</span>
+                </button>
+                <button class="add-date-btn" onclick="openAddDateForArea('${safeKey}')" title="เพิ่มภาพวันอื่นในพื้นที่เดียวกัน">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>เพิ่มวัน</span>
+                </button>
+                <button class="del-btn" onclick="deleteRecord('${rec.id}', '${safeKey}')" title="ลบภาพวันที่นี้ออกจากคลัง">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                  <span>ลบ</span>
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -2178,7 +2554,7 @@
           const fmtLabel = preparedBlob.type === 'image/webp' ? 'WebP' : 'PNG';
           document.getElementById('previewImg').src = URL.createObjectURL(preparedBlob);
           document.getElementById('previewWrap').style.display = 'block';
-          showStatus('uploadStatus', 'ok', `✅ อ่าน GeoTIFF ${bitLabel} สำเร็จ! (${w}×${h} px • พรีวิว ${fmtLabel} ${kb} KB) พร้อมบันทึกขึ้นแผนที่`);
+          showStatus('uploadStatus', 'ok', `อ่าน GeoTIFF ${bitLabel} สำเร็จ (${w}×${h} px • พรีวิว ${fmtLabel} ${kb} KB) พร้อมบันทึกขึ้นแผนที่`);
         } catch (err) {
           showStatus('uploadStatus', 'err', 'อ่าน GeoTIFF ไม่สำเร็จ: ' + err.message);
         }
@@ -2196,7 +2572,7 @@
         };
         imgEl.src = previewUrl;
         document.getElementById('previewWrap').style.display = 'block';
-        showStatus('uploadStatus', 'info', 'ไฟล์ภาพทั่วไป: ใส่พิกัดกึ่งกลาง (DMS) 1 จุด + เลือกความกว้างกรอบ หรือกด "📍 ใช้กลางจอตอนนี้"');
+        showStatus('uploadStatus', 'info', 'ไฟล์ภาพทั่วไป: ใส่พิกัดกึ่งกลาง (DMS) 1 จุด + เลือกความกว้างกรอบ หรือกด "ใช้กลางจอตอนนี้"');
       }
     }
 
@@ -2276,7 +2652,7 @@
         renderList();
         zoomToArea(areaKey);
 
-        showStatus('uploadStatus', 'ok', '✅ บันทึกและแสดงภาพบนแผนที่เรียบร้อย!');
+        showStatus('uploadStatus', 'ok', 'บันทึกและแสดงภาพบนแผนที่เรียบร้อยแล้ว');
         setTimeout(() => closeModal('uploadModal'), 650);
       } catch (err) {
         showStatus('uploadStatus', 'err', 'อัปโหลดไม่สำเร็จ: ' + err.message);
